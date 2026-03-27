@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card mb-8">
+  <h2>Editar Consulta</h2>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {{ form.as_p }}
+    {% if form.non_field_errors %}
+      <ul class="errors" style="color:#dc2626; margin-bottom:1rem; list-style:disc inside;">
+        {% for error in form.non_field_errors %}
+          <li>{{ error }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+    <button type="submit" class="primary-btn">Guardar Cambios</button>
+    <a href="{% url 'listar_consultas' %}" class="primary-btn" style="background:#e5e7eb; color:#111827; margin-left:1rem;">Volver</a>
+  </form>
+</div>
+{% endblock %}
+{% block javascript %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const form = document.querySelector('form');
+  const submitBtn = form.querySelector('button[type=submit]');
+  const campos = {
+    paciente: {
+      required: true,
+      validate: v => !!v,
+      msg: 'El paciente es obligatorio.'
+    },
+    medico: {
+      required: true,
+      validate: v => !!v,
+      msg: 'El médico es obligatorio.'
+    },
+    diagnostico: {
+      required: true,
+      validate: v => !!v,
+      msg: 'El diagnóstico es obligatorio.'
+    },
+    fecha: {
+      required: true,
+      validate: v => !!v,
+      msg: 'La fecha es obligatoria.'
+    },
+    hora: {
+      required: true,
+      validate: v => !!v,
+      msg: 'La hora es obligatoria.'
+    }
+  };
+  function validarCampo(input) {
+    const name = input.name;
+    if (!campos[name]) return true;
+    const value = input.value.trim();
+    let valido = true;
+    let msg = '';
+    if (campos[name].required && !value) {
+      valido = false;
+      msg = 'Este campo es obligatorio.';
+    } else if (!campos[name].validate(value)) {
+      valido = false;
+      msg = campos[name].msg;
+    }
+    let error = input.parentElement.querySelector('.form-error');
+    if (!valido) {
+      if (!error) {
+        error = document.createElement('div');
+        error.className = 'form-error text-danger mt-1';
+        input.parentElement.appendChild(error);
+      }
+      error.textContent = msg;
+    } else if (error) {
+      error.remove();
+    }
+    return valido;
+  }
+  function validarForm() {
+    let valido = true;
+    form.querySelectorAll('.form-error').forEach(e => e.remove());
+    Object.keys(campos).forEach(name => {
+      const input = form.querySelector(`[name=${name}]`);
+      if (input && !validarCampo(input)) valido = false;
+    });
+    submitBtn.disabled = !valido;
+    return valido;
+  }
+  Object.keys(campos).forEach(name => {
+    const input = form.querySelector(`[name=${name}]`);
+    if (input) {
+      input.addEventListener('input', function() {
+        validarCampo(input);
+        validarForm();
+      });
+    }
+  });
+  validarForm();
+});
+</script>
+{% endblock %}

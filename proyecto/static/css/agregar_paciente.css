@@ -1,0 +1,16 @@
+ .patient-name-col .form-control,
+  .patient-lastname-col .form-control {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .patient-name-col .form-group-label,
+  .patient-lastname-col .form-group-label {
+    display: block;
+  }
+
+  .patient-age-col .form-control,
+  .patient-birth-col .form-control {
+    width: 100%;
+    box-sizing: border-box;
+  }

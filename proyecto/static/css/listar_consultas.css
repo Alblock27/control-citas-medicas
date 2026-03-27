@@ -1,0 +1,27 @@
+  .breadcrumb a {
+    color: #007bff !important; 
+    text-decoration: none;
+  }
+  .breadcrumb a:hover {
+    color: #000000 !important; 
+    text-decoration: underline;
+  }
+
+  .btn-fixed {
+    width: 32px;  /* Ancho fijo */
+    height: 32px; /* Alto fijo */
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 !important; /* Eliminamos el padding que causa la diferencia */
+  }
+  
+  /* Ajuste para que los iconos no se vean pequeños */
+  .btn-fixed i {
+    font-size: 0.85rem;
+  }
+
+  /* Espaciado entre botones */
+  .gap-1 {
+    gap: 4px;
+  }

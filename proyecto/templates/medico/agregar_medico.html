@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/listar_medicos.css' %}">
+
+<section class="content">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-12">
+        <div class="callout callout-info">
+          <div class="d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="fa fa-user-md"></i> Agregar Médico:</h5>
+            <ol class="breadcrumb mb-0 bg-transparent p-0">
+              <li class="breadcrumb-item"><a href="{% url 'panel' %}">Inicio</a></li>
+              <li class="breadcrumb-item active">Médicos</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="content">
+    <div class="container-fluid">
+      <div class="row justify-content-start">
+        <div class="col-12 col-md-12 col-lg-12 mx-auto">
+          <div class="card card-primary">
+            <div class="card-header">
+              <h3 class="card-title">Médico</h3>
+            </div>
+            <form method="post" autocomplete="off">
+              {% csrf_token %}
+              <div class="card-body">
+                <div class="row">
+                  <div class="form-group col-12 col-md-6 patient-name-col">
+                    {{ form.nombre_med.label_tag }} {% if form.nombre_med.field.required %}<span class="text-danger"></span>{% endif %}
+                      {{ form.nombre_med }}
+                    {% if form.nombre_med.errors %}
+                      <div class="text-danger">{{ form.nombre_med.errors }}</div>
+                    {% endif %}
+                  </div>
+                  <div class="form-group col-12 col-md-6 patient-lastname-col">
+                    {{ form.apellido_med.label_tag }} {% if form.apellido_med.field.required %}<span class="text-danger"></span>{% endif %}
+                    {{ form.apellido_med }}
+                    {% if form.apellido_med.errors %}
+                      <div class="text-danger">{{ form.apellido_med.errors }}</div>
+                    {% endif %}
+                  </div>
+                </div>
+                <div class="form-group">
+                  {{ form.especialida.label_tag }} {% if form.especialida.field.required %}<span class="text-danger"></span>{% endif %}
+                  {{ form.especialida }}
+                  {% if form.especialida.errors %}
+                    <div class="text-danger">{{ form.especialida.errors }}</div>
+                  {% endif %}
+                </div>
+                
+                <div class="form-group">
+                  <label class="d-block">Tipo de teléfono <span class="text-danger"></span></label>
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="tipo_telefono" id="telMovilMed" value="movil" checked>
+                    <label class="form-check-label" for="telMovilMed">Teléfono móvil</label>
+                  </div>
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="tipo_telefono" id="telCasaMed" value="casa">
+                    <label class="form-check-label" for="telCasaMed">Teléfono de casa</label>
+                  </div>
+                </div>
+
+                <div class="form-group row" id="telefonoMedicoGroup">
+                  <div class="form-group col-12 col-md-6">
+                    <label for="cod_telef" id="labelCodigo">Código de Móvil <span class="text-danger"></span></label>
+                    <select name="cod_telef" id="cod_telef" class="form-control" required>
+                      <option value="">Seleccione código</option>
+                      <option value="0412">0412</option>
+                      <option value="0422">0422</option>
+                      <option value="0414">0414</option>
+                      <option value="0424">0424</option>
+                      <option value="0416">0416</option>
+                      <option value="0426">0426</option>
+                    </select>
+                    {% if form.cod_telef.errors %}
+                      <div class="text-danger">{{ form.cod_telef.errors }}</div>
+                    {% endif %}
+                  </div>
+                    <div class="form-group col-12 col-md-6">
+                    <label for="telefono_movil" id="labelTelefono">Teléfono Móvil <span class="text-danger"></span></label>
+                    <input type="text" name="telefono_movil" id="telefono_movil" class="form-control" 
+                           maxlength="7" placeholder="1234567" required
+                           oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                    <small class="form-text text-muted">7 dígitos</small>
+                    {% if form.telefono_movil.errors %}
+                      <div class="text-danger">{{ form.telefono_movil.errors }}</div>
+                    {% endif %}
+                  </div>
+                </div>
+                
+                <div class="form-group">
+                  {{ form.direcc_med.label_tag }} {% if form.direcc_med.field.required %}<span class="text-danger"></span>{% endif %}
+                  {{ form.direcc_med }}
+                  {% if form.direcc_med.errors %}
+                    <div class="text-danger">{{ form.direcc_med.errors }}</div>
+                  {% endif %}
+                </div>
+                {% if form.non_field_errors %}
+                  <div class="alert alert-danger mt-2">
+                    <ul class="mb-0">
+                      {% for err in form.non_field_errors %}
+                        <li>{{ err }}</li>
+                      {% endfor %}
+                    </ul>
+                  </div>
+                {% endif %}
+              </div>
+              <div class="card-footer text-center">
+                <button type="submit" class="btn btn-success" id="submitBtn"><span class="fa fa-save"></span> Guardar</button>
+                <a href="{% url 'listar_medicos' %}" class="btn btn-danger"><span class="fa fa-undo"></span> Cancelar</a>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+{% block javascript %}
+<script>
+  window.EDITAR_MODE = {{ editar|default:False|lower }};
+  {% if editar and medico %}
+  window.MEDICO_DATA = {
+      cod_telef: "{{ medico.cod_telef|default:'' }}",
+      telefono_movil: "{{ medico.telefono_movil|default:'' }}"
+  };
+  {% endif %}
+</script>
+<script src="{% static 'js/agregar_medico.js' %}"></script>
+{% endblock %}
+{% endblock %}

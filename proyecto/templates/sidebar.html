@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% load static %}
+<aside class="sidebar">
+    <div class="sidebar-container">
+        <div class="sidebar-header">
+            <div class="brand">
+                <div class="logo-nuevo">
+                    <img id="logo-endogeno" src="{% static 'inventario/img/ex2.jpg' %}" alt="CVR Logo">
+                </div>
+                Administrador
+            </div>
+        </div>
+
+        <nav class="menu">
+            <ul class="sidebar-menu metismenu" id="sidebar-menu">
+                <li>
+                    <a href="{% url 'panel' %}">
+                        <i class="fa fa-home"></i> Inicio
+                    </a>
+                </li>
+
+                <!-- Sub-menu de pacientes -->
+                <li>
+                    <a href="">
+                        <i class="fa fa-user"></i> Pacientes
+                        <i class="fa arrow"></i>
+                    </a>
+                    <ul class="sidebar-nav">
+                        <li><a href="{% url 'listar_pacientes' %}"><i class="fa fa-list"></i> Listar Pacientes</a></li>
+                        <li><a href="{% url 'agregar_paciente' %}"><i class="fa fa-plus"></i> Agregar Paciente</a></li>
+                    </ul>
+                </li>
+
+
+                <li>
+                    <a href="">
+                        <i class="fa fa-user"></i> Médico
+                        <i class="fa arrow"></i>
+                    </a>
+                    <ul class="sidebar-nav">
+                        <li><a href="{% url 'listar_medicos' %}"><i class="fa fa-list"></i> Listar Médico</a></li>
+                        <li><a href="{% url 'agregar_medico' %}"><i class="fa fa-plus"></i> Agregar Médico</a></li>
+                    </ul>
+                </li>
+
+
+                <!-- Sub-menu de medicamentos eliminado -->
+
+                <!-- Sub-menu de consultas -->
+                <li>
+                    <a href="">
+                        <i class="fa fa-stethoscope"></i> Consultas
+                        <i class="fa arrow"></i>
+                    </a>
+                    <ul class="sidebar-nav">
+                        <li><a href="{% url 'listar_consultas' %}"><i class="fa fa-list"></i> Listar Consultas</a></li>
+                        <li><a href="{% url 'agregar_consulta' %}"><i class="fa fa-plus"></i> Agregar Consulta</a></li>
+                    </ul>
+                </li>
+
+                <!-- Sub-menu de citas -->
+                <li>
+                    <a href="">
+                        <i class="fa fa-calendar"></i> Citas
+                        <i class="fa arrow"></i>
+                    </a>
+                    <ul class="sidebar-nav">
+                        <li><a href="{% url 'listar_citas' %}"><i class="fa fa-list"></i> Listar Citas</a></li>
+                        <li><a href="{% url 'agregar_cita' %}"><i class="fa fa-plus"></i> Agregar Cita</a></li>
+                    </ul>
+                </li>
+
+                <!-- Sub-menu de historiales médicos -->
+                <li>
+                    <a href="">
+                        <i class="fa fa-book"></i> Historiales Médicos
+                        <i class="fa arrow"></i>
+                    </a>
+                    <ul class="sidebar-nav">
+                        <li><a href="{% url 'listar_historiales' %}"><i class="fa fa-list"></i> Listar Historiales</a></li>
+                        <li><a href="{% url 'agregar_historial' %}"><i class="fa fa-plus"></i> Agregar Historial</a></li>
+                    </ul>
+                </li>
+                <li>
+                    <a href="{% url 'estadisticas' %}">
+                        <i class="fa fa-chart-bar"></i> Estadísticas
+                    </a>
+                </li>
+                <!-- Sub-menu de usuarios -->
+                <li>
+                    <a href="">
+                        <i class="fa fa-users"></i> Usuarios
+                        <i class="fa arrow"></i>
+                    </a>
+                    <ul class="sidebar-nav">
+                        <li><a href="{% url 'listar_usuarios' %}"><i class="fa fa-list"></i> Listar Usuarios</a></li>
+                        <li><a href="{% url 'crear_usuario' %}"><i class="fa fa-plus"></i> Crear Usuario</a></li>
+                    </ul>
+                </li>
+
+                <!-- Sub-menu de configuración -->
+                <li>
+                    <a href="">
+                        <i class="fa fa-cog"></i> Configuración
+                        <i class="fa arrow"></i>
+                    </a>
+                    <ul class="sidebar-nav">
+                        <li><a href="{% url 'importar_bdd' %}"><i class="fa fa-file-import"></i> Importar Base de Datos</a></li>
+                        <li><a href="{% url 'descargar_bdd' %}"><i class="fa fa-file-download"></i> Descargar Base de Datos</a></li>
+                        <li><a href="{% url 'configuracion_general' %}"><i class="fa fa-cogs"></i> Configuración General</a></li>
+                    </ul>
+                </li>
+
+                <li class="nav-header">SALIR DEL SISTEMA</li>
+                <li>
+                    <a href="{% url 'salir' %}">
+                        <i class="fa fa-sign-out-alt"></i> SALIR
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</aside>

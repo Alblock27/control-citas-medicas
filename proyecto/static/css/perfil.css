@@ -1,0 +1,112 @@
+/* perfil.css */
+
+/* REDUCIR ESPACIO ENTRE LABELS Y CAMPOS */
+.form-group.row {
+    margin-bottom: 0.75rem !important;
+    align-items: center !important;
+}
+
+.form-group.row label {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    margin-bottom: 0 !important;
+    line-height: 38px;
+}
+
+.form-group.row .col-sm-9,
+.form-group.row .col-sm-8,
+.form-group.row .col-sm-4,
+.form-group.row .col-sm-3,
+.form-group.row .col-sm-2 {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+}
+
+/* Reducir espacio en inputs */
+.form-control {
+    margin-bottom: 0 !important;
+    height: 38px;
+}
+
+/* Reducir espacio en select */
+select.form-control {
+    height: 38px !important;
+    padding: 0.375rem 0.75rem;
+}
+
+/* Reducir espacio en pequeños textos */
+small.text-muted {
+    display: block;
+    margin-top: 0.15rem !important;
+    margin-bottom: 0 !important;
+    font-size: 0.875rem;
+}
+
+/* Ajustar radio buttons */
+.form-check.form-check-inline {
+    margin-right: 1rem;
+    margin-bottom: 0;
+    display: inline-flex;
+    align-items: center;
+}
+
+.form-check-input {
+    margin-top: 0 !important;
+}
+
+/* Reducir espacio en alerts */
+.tab-content .alert {
+    margin-bottom: 1rem;
+    padding: 0.75rem 1rem;
+}
+
+/* Estilo para las pestañas */
+.nav-pills .nav-link {
+    color: #fff;
+}
+
+.nav-pills .nav-link.active {
+    background-color: rgba(255,255,255,0.2);
+}
+
+/* Ajustar espaciado de la tarjeta de perfil */
+.card-body.box-profile {
+    padding: 1.25rem;
+}
+
+.profile-username {
+    margin-top: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+/* Ajustar el hr */
+hr {
+    margin-top: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+/* Espaciado para botones */
+.btn {
+    margin-right: 0.5rem;
+}
+
+/* Reducir padding en card-header */
+.card-header.p-2 {
+    padding: 0.5rem !important;
+}
+
+/* Asegurar que los campos estén alineados verticalmente */
+.form-horizontal .form-group.row {
+    display: flex;
+    align-items: center;
+}
+
+/* Eliminar espacios extra en el tab-content */
+.tab-content {
+    padding-top: 1rem;
+}
+
+/* Ajustar espaciado del form dentro del tab */
+.tab-pane form {
+    margin-bottom: 0;
+}

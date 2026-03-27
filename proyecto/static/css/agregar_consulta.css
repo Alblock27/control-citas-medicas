@@ -1,0 +1,35 @@
+    .patologia-checkbox-item {
+        padding: 10px;
+        border-bottom: 1px solid #dee2e6;
+        cursor: pointer;
+        transition: background-color 0.2s;
+    }
+
+    .patologia-checkbox-item:hover {
+        background-color: #e9ecef;
+    }
+
+    .patologia-checkbox-item:last-child {
+        border-bottom: none;
+    }
+
+    .patologia-tag {
+        display: inline-flex;
+        align-items: center;
+        background-color: #007bff;
+        color: white;
+        padding: 5px 12px;
+        border-radius: 20px;
+        margin: 5px;
+        font-size: 0.875rem;
+    }
+
+    .patologia-tag .remove-tag {
+        margin-left: 8px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    .patologia-tag .remove-tag:hover {
+        color: #ff6b6b;
+    }

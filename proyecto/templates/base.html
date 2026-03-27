@@ -1,0 +1,244 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="shortcut icon" href="{% static 'icons/favicon.ico' %}" />
+  <title>{% block title %}Panel de Control{% endblock %}</title>
+
+  <!-- AdminLTE 3.20 CSS / plugins -->
+  <link rel="stylesheet" href="{% static 'AdminLTE-3.2.0/plugins/fontawesome-free/css/all.min.css' %}">
+  <link rel="stylesheet" href="{% static 'AdminLTE-3.2.0/plugins/icheck-bootstrap/icheck-bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'AdminLTE-3.2.0/dist/css/adminlte.min.css' %}">
+  <link rel="stylesheet" href="{% static 'AdminLTE-3.2.0/dist/css/custom_fix.css' %}">
+  <link rel="stylesheet" href="{% static 'AdminLTE-3.2.0/plugins/sweetalert2/sweetalert2.min.css' %}">
+
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="hold-transition sidebar-mini layout-fixed">
+<div class="wrapper">
+  <nav class="main-header navbar navbar-expand navbar-white navbar-light">
+    <ul class="navbar-nav">
+      <li class="nav-item">
+        <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+      </li>
+      <li class="nav-item d-none d-sm-inline-block">
+        <a href="{% url 'panel' %}" class="nav-link">Inicio</a>
+      </li>
+    </ul>
+
+    <!-- right navbar -->
+    <ul class="navbar-nav ml-auto align-items-center">
+      <!-- fullscreen (AdminLTE builtin) -->
+      <li class="nav-item">
+        <a class="nav-link" data-widget="fullscreen" href="#" role="button" title="Pantalla completa">
+          <i class="fas fa-expand-arrows-alt"></i>
+        </a>
+      </li>
+    </ul>
+  </nav>
+  
+  <aside class="main-sidebar sidebar-dark-primary elevation-4">
+    <a href="{% url 'home' %}" class="brand-link" style="width:100%; display:flex; align-items:center; justify-content:center;">
+      <img src="{% static 'BarrioAdentro.JPG' %}" alt="Logo Barrio Adentro" style="width: 100%; height: auto; max-height:80px; margin-right:0px;">
+    </a>
+
+    <div class="sidebar" style="overflow-x: hidden;">
+      <nav class="mt-2">
+        <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+          <li class="nav-item"><a href="{% url 'listar_pacientes' %}" class="nav-link"><i class="nav-icon fas fa-user-injured"></i> <p>Pacientes</p></a></li>
+          <li class="nav-item"><a href="{% url 'listar_historiales' %}" class="nav-link"><i class="nav-icon fas fa-notes-medical"></i> <p>Historiales</p></a></li>
+          <li class="nav-item"><a href="{% url 'listar_citas' %}" class="nav-link"><i class="nav-icon fas fa-calendar-check"></i> <p>Citas</p></a></li>
+          <li class="nav-item"><a href="{% url 'listar_consultas' %}" class="nav-link"><i class="nav-icon fas fa-stethoscope"></i> <p>Consultas</p></a></li>
+          <li class="nav-item"><a href="{% url 'listar_medicos' %}" class="nav-link"><i class="nav-icon fas fa-user-md"></i> <p>Médicos</p></a></li>
+
+          <li class="nav-item has-treeview">
+            <a href="#" class="nav-link">
+              <i class="nav-icon fas fa-chart-bar"></i>
+              <p>
+                Estadísticas
+                <i class="right fas fa-angle-left"></i>
+              </p>
+            </a>
+            <ul class="nav nav-treeview">
+              <li class="nav-item">
+                <a href="{% url 'estadisticas' %}" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>Pacientes Atendidos</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="{% url 'estadisticas_citas' %}" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>Pacientes con Cita</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="{% url 'estadisticas_patologias' %}" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i> 
+                  <p>Estadísticas Patológicas</p>
+                </a>
+              </li>
+            </ul>
+          </li>
+          
+          <li class="nav-item has-treeview">
+            <a href="#" class="nav-link">
+              <i class="nav-icon fas fa-cog"></i> 
+              <p>
+                Opciones
+                <i class="right fas fa-angle-left"></i>
+              </p>
+            </a>
+            <ul class="nav nav-treeview">
+              <li class="nav-item">
+                <a href="{% url 'perfil' %}" class="nav-link">
+                  <i class="fas fa-user nav-icon"></i> 
+                  <p>Perfil</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="#" class="nav-link" id="btnAyuda">
+                  <i class="nav-icon fas fa-question-circle"></i>
+                  <p>Ayuda</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="{% url 'salir' %}" class="nav-link">
+                  <i class="fas fa-sign-out-alt nav-icon"></i> 
+                  <p>Salir</p>
+                </a>
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </aside>
+
+<div class="content-wrapper">
+    <div class="content">
+        <div class="container-fluid px-0">
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+</div>
+
+  <footer class="main-footer text-center">
+    <strong>CTP &copy; 2025</strong> - Sistema de Gestión de Citas Médicas. Todos los derechos reservados.
+  </footer>
+</div>
+
+<!-- Scripts -->
+<script src="{% static 'AdminLTE-3.2.0/plugins/jquery/jquery.min.js' %}"></script>
+<script src="{% static 'AdminLTE-3.2.0/plugins/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'AdminLTE-3.2.0/dist/js/adminlte.min.js' %}"></script>
+<script src="{% static 'AdminLTE-3.2.0/plugins/sweetalert2/sweetalert2.all.min.js' %}"></script>
+<script src="{% static 'js/cancel_confirmation.js' %}"></script>
+
+<!-- Script para descargar manual de usuario -->
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const btnAyuda = document.getElementById('btnAyuda');
+    
+    if (btnAyuda) {
+      btnAyuda.addEventListener('click', function(e) {
+        e.preventDefault();
+        
+        let timerInterval;
+        Swal.fire({
+          title: '¡Manual de Usuario!',
+          html: 'La descarga comenzará en <b></b> segundos.',
+          icon: 'info',
+          timer: 5000,
+          timerProgressBar: true,
+          allowOutsideClick: false,
+          allowEscapeKey: false,
+          showConfirmButton: false,
+          didOpen: () => {
+            const content = Swal.getHtmlContainer();
+            const b = content.querySelector('b');
+            timerInterval = setInterval(() => {
+              b.textContent = Math.ceil(Swal.getTimerLeft() / 1000);
+            }, 100);
+          },
+          willClose: () => {
+            clearInterval(timerInterval);
+          }
+        }).then((result) => {
+          // Crear un elemento <a> invisible para la descarga
+          const link = document.createElement('a');
+          link.href = "{% static 'doc/manual.pdf' %}";
+          link.download = 'Manual_Usuario_CTP.pdf';
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          
+          // Mensaje de confirmación
+          Swal.fire({
+            title: '¡Descarga Iniciada!',
+            text: 'El manual de usuario se está descargando.',
+            icon: 'success',
+            confirmButtonText: 'Aceptar',
+            confirmButtonColor: '#3085d6',
+            timer: 3000,
+            timerProgressBar: true
+          });
+        });
+      });
+    }
+  });
+</script>
+
+<!-- Mensajes de Django convertidos a SweetAlert2 -->
+{% if messages %}
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    {% for message in messages %}
+      Swal.fire({
+        title: '{% if message.tags == "success" %}¡Éxito!{% elif message.tags == "error" %}Error{% elif message.tags == "warning" %}Advertencia{% else %}Información{% endif %}',
+        text: '{{ message|escapejs }}',
+        icon: '{% if message.tags == "success" %}success{% elif message.tags == "error" %}error{% elif message.tags == "warning" %}warning{% else %}info{% endif %}',
+        confirmButtonText: 'Aceptar',
+        confirmButtonColor: '#3085d6',
+        timer: 3000,
+        timerProgressBar: true
+      });
+    {% endfor %}
+  });
+</script>
+{% endif %}
+
+<!-- Script principal del sistema -->
+<script src="{% static 'AdminLTE-3.2.0/dist/js/panel.js' %}"></script>
+
+{% block extra_scripts %}{% endblock %}
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  try {
+    document.querySelectorAll('form').forEach(function(form){
+      form.querySelectorAll('input[required],select[required],textarea[required]').forEach(function(field){
+        var id = field.id;
+        var label = null;
+        if (id) label = document.querySelector('label[for="'+id+'"]');
+        if (!label) {
+          var parent = field.closest('.form-group');
+          if (parent) label = parent.querySelector('label');
+        }
+        if (label && !label.querySelector('.required-asterisk')) {
+          var span = document.createElement('span');
+          span.className = 'text-danger required-asterisk';
+          span.textContent = '*';
+          label.appendChild(document.createTextNode(' '));
+          label.appendChild(span);
+        }
+      });
+    });
+  } catch(e) { /* silencioso */ }
+});
+</script>
+
+</body>
+</html>

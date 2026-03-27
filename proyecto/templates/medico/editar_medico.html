@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card mb-8">
+  <h2>Editar Medico</h2>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {{ form.as_p }}
+    {% if form.non_field_errors %}
+      <div style="color:#dc2626; margin-bottom:1rem;">
+        <ul style="margin:0; padding-left:1.2em;">
+          {% for err in form.non_field_errors %}
+            <li>{{ err }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+    <button type="submit" class="primary-btn">Guardar Cambios</button>
+    <a href="{% url 'listar_medicos' %}" class="primary-btn" style="background:#e5e7eb; color:#111827; margin-left:1rem;">Volver</a>
+  </form>
+</div>
+{% endblock %}
+{% block javascript %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const form = document.querySelector('form');
+  const submitBtn = form.querySelector('button[type=submit]');
+  const campos = {
+    cedula: {
+      required: true,
+      validate: v => /^\d{8}$/.test(v),
+      msg: 'La cédula debe tener exactamente 8 dígitos.'
+    },
+    nombre: {
+      required: true,
+      validate: v => /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/.test(v),
+      msg: 'El nombre solo puede contener letras y espacios.'
+    },
+    apellido: {
+      required: true,
+      validate: v => /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/.test(v),
+      msg: 'El apellido solo puede contener letras y espacios.'
+    },
+    
+    telefono: {
+      required: true,
+      validate: v => /^\d{7}$/.test(v),
+      msg: 'El teléfono debe tener exactamente 7 dígitos.'
+    },
+    especialidad: {
+      required: true,
+      validate: v => !!v,
+      msg: 'La especialidad es obligatoria.'
+    }
+  };
+  function validarCampo(input) {
+    const name = input.name;
+    if (!campos[name]) return true;
+    const value = input.value.trim();
+    let valido = true;
+    let msg = '';
+    if (campos[name].required && !value) {
+      valido = false;
+      msg = 'Este campo es obligatorio.';
+    } else if (!campos[name].validate(value)) {
+      valido = false;
+      msg = campos[name].msg;
+    }
+    let error = input.parentElement.querySelector('.form-error');
+    if (!valido) {
+      if (!error) {
+        error = document.createElement('div');
+        error.className = 'form-error text-danger mt-1';
+        input.parentElement.appendChild(error);
+      }
+      error.textContent = msg;
+    } else if (error) {
+      error.remove();
+    }
+    return valido;
+  }
+  function validarForm() {
+    let valido = true;
+    form.querySelectorAll('.form-error').forEach(e => e.remove());
+    Object.keys(campos).forEach(name => {
+      const input = form.querySelector(`[name=${name}]`);
+      if (input && !validarCampo(input)) valido = false;
+    });
+    submitBtn.disabled = !valido;
+    return valido;
+  }
+  Object.keys(campos).forEach(name => {
+    const input = form.querySelector(`[name=${name}]`);
+    if (input) {
+      input.addEventListener('input', function() {
+        validarCampo(input);
+        validarForm();
+      });
+    }
+  });
+  validarForm();
+});
+</script>
+{% endblock %}

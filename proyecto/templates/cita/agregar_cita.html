@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/listar_citas.css' %}">
+
+<section class="content">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-12">
+        <div class="callout callout-info">
+          <div class="d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="fa fa-calendar-check"></i> Agregar Cita:</h5>
+            <ol class="breadcrumb mb-0 bg-transparent p-0">
+              <li class="breadcrumb-item"><a href="{% url 'panel' %}">Inicio</a></li>
+              <li class="breadcrumb-item active">Cita</li>
+            </ol>
+          </div>
+    </div>
+  </div>
+</section>
+
+<section class="content">
+  <div class="container-fluid">
+    {# Usando card-primary para el estilo de Plantilla 2 #}
+    <div class="card card-primary">
+      <div class="card-header">
+        <h3 class="card-title text-white">{% if editar %}Editar{% else %}Nueva{% endif %} Cita</h3>
+      </div>
+
+      <form method="post" autocomplete="off" class="form-container" novalidate id="citaForm">
+        {% csrf_token %}
+        
+        <div class="card-body">
+          {% if editar %}
+          {# Mensaje de nota para el modo edición #}
+          <div class="alert alert-info">
+            <i class="fas fa-info-circle mr-2"></i>
+            <strong>Nota:</strong> El paciente y el médico no pueden modificarse. Solo puede cambiar la fecha y el motivo de la cita.
+          </div>
+          {% endif %}
+
+          {% if not editar %}
+          {# MODO CREAR: Búsqueda por cédula (Similar a Plantilla 2) #}
+          <div class="form-group border-left border-primary pl-3 py-2" style="background-color: #f8f9fa; border-left-width: 4px !important;">
+            <label for="cedula_buscar">Cédula del Paciente <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <input 
+                type="text" 
+                id="cedula_buscar" 
+                class="form-control" 
+                placeholder="Ingrese cédula (7-10 dígitos)"
+                maxlength="10"
+                pattern="\d{7,10}"
+                inputmode="numeric"
+                oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)"
+              />
+              <div class="input-group-append">
+                <button type="button" class="btn btn-primary" id="btnBuscarPaciente">
+                  <i class="fas fa-search"></i> Buscar
+                </button>
+              </div>
+            </div>
+            <div id="buscar_cedula_error" class="text-danger mt-1"></div>
+          </div>
+
+          {# Campo oculto para almacenar el ID del paciente seleccionado #}
+          <input type="hidden" id="paciente_id" name="paciente" />
+          {% else %}
+          {# MODO EDITAR: Mostrar datos bloqueados del paciente #}
+          <div class="form-group">
+            <label>Paciente</label>
+            <input 
+              type="text" 
+              class="form-control bg-light" 
+              value="{{ cita.paciente.tip_doc|default:'' }}-{{ cita.paciente.cedula|default:'' }} - {{ cita.paciente.nombre_p|default:'' }} {{ cita.paciente.apellido_p|default:'' }}" 
+              readonly
+              disabled
+            />
+            <input type="hidden" name="paciente" value="{{ cita.paciente.id_paciente|default:'' }}" />
+            <small class="form-text text-muted">
+              <i class="fas fa-lock mr-1"></i>El paciente no puede modificarse al editar una cita
+            </small>
+          </div>
+          {% endif %}
+
+          <hr class="my-4">
+
+          {# Sección Médico #}
+          <div class="form-group">
+            <label for="id_medico">Médico <span class="text-danger"></span></label>
+            {% if editar and cita %}
+              {# Campo bloqueado en edición #}
+              <input 
+                type="text" 
+                class="form-control bg-light" 
+                value="Dr(a). {{ cita.medico.nombre_med|default:'' }} {{ cita.medico.apellido_med|default:'' }} - {{ cita.medico.especialida|default:'' }}" 
+                readonly
+                disabled
+              />
+              <input type="hidden" name="medico" value="{{ cita.medico.id_medico|default:'' }}" />
+              <small class="form-text text-muted">
+                <i class="fas fa-lock mr-1"></i>El médico no puede modificarse al editar una cita
+              </small>
+            {% else %}
+              {{ form.medico }}
+              {% if form.medico.errors %}
+                <div class="text-danger mt-1">
+                  {% for error in form.medico.errors %}
+                    <small>{{ error }}</small>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            {% endif %}
+          </div>
+
+          <div class="form-row">
+            {# Sección Fecha #}
+            <div class="form-group col-md-6">
+              <label for="id_f_cita">{{ form.f_cita.label }} {% if form.f_cita.field.required %}<span class="text-danger"></span>{% endif %}</label>
+              {{ form.f_cita }}
+              {% if form.f_cita.errors %}
+                <div class="text-danger mt-1">
+                  {% for error in form.f_cita.errors %}
+                    <small>{{ error }}</small>
+                  {% endfor %}
+                </div>
+              {% endif %}
+              <small class="form-text text-muted">
+                <i class="fas fa-info-circle mr-1"></i>Solo se pueden agendar citas de lunes a viernes
+              </small>
+            </div>
+            
+            {# Motivo de la Cita #}
+            <div class="form-group col-md-6">
+              <label for="id_motiv_c">{{ form.motiv_c.label }} {% if form.motiv_c.field.required %}<span class="text-danger"></span>{% endif %}</label>
+              {{ form.motiv_c }}
+              {% if form.motiv_c.errors %}
+                <div class="text-danger mt-1">
+                  {% for error in form.motiv_c.errors %}
+                    <small>{{ error }}</small>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </div>
+          </div>
+
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger mt-3">
+              <ul class="mb-0">
+                {% for error in form.non_field_errors %}
+                  <li>{{ error }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="card-footer text-center py-4">
+          <button type="submit" id="submitBtn" class="btn btn-success px-4 mr-3" {% if not editar %}disabled{% endif %}>
+            <span class="fa fa-save mr-2"></span> {% if editar %}Actualizar{% else %}Guardar{% endif %}
+          </button>
+          <a href="{% url 'listar_citas' %}" class="btn btn-danger px-4">
+            <span class="fa fa-undo mr-2"></span> Cancelar
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<style>
+  .bg-light {
+    background-color: #e9ecef !important;
+    cursor: not-allowed;
+  }
+</style>
+
+<script>
+  window.EDITAR_MODE = {{ editar|default:False|lower }};
+  window.PACIENTE_CEDULA_URL = "{% url 'paciente_por_cedula' %}";
+  window.AGREGAR_PACIENTE_URL = "{% url 'agregar_paciente' %}";
+</script>
+<script src="{% static 'js/agregar_cita.js' %}"></script>
+{% endblock %}

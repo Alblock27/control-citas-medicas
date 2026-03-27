@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card mb-8">
+  <h2>Detalle de Historial Médico</h2>
+  <form method="get" action="" style="margin-bottom:1rem;">
+    <input type="text" name="cedula" placeholder="Buscar por cédula" class="form-control" style="width:220px;display:inline-block;">
+    <button type="submit" class="primary-btn">Buscar</button>
+  </form>
+  <ul style="list-style:none; padding:0;">
+    <li><strong>ID:</strong> {{ historial.id_historial }}</li>
+    <li><strong>Consulta:</strong> {{ historial.consulta }}</li>
+    <li><strong>Médico:</strong> {{ historial.medico }}</li>
+    <li><strong>Paciente:</strong> {{ historial.paciente }}</li>
+  </ul>
+  <a href="{% url 'listar_historiales' %}" class="primary-btn" style="background:#e5e7eb; color:#111827;">Volver</a>
+</div>
+{% endblock %}

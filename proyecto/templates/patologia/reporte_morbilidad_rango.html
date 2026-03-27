@@ -1,0 +1,140 @@
+{% load static %}
+{% load dict_tools %}
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Reporte de Morbilidad (Telegran) - Rango de Fechas</title>
+    <style type="text/css">    {{ inline_css|safe }}
+    </style>
+    <link rel="stylesheet" href="{% static 'css/reporte_morbilidad_rango.css' %}">
+</head>
+
+<body>
+
+    <div id="footer_content">
+        <div style="text-align:right; border-top:1px solid #ccc;">
+            Página <pdf:pagenumber>
+        </div>
+    </div>
+
+    <table class="header-table">
+        <tr>
+            <td rowspan="3" style="text-align:center;">
+                <img src="{{ logo_base64 }}" style="width: 120px; height: auto;"
+                    alt="Ministerio del Poder Popular para la Salud">
+            </td>
+            <td colspan="3" class="title-cell">REPORTE DE MORBILIDAD (TELEGRAN) POR GRUPOS DE EDAD Y SEXO</td>
+            <td rowspan="3">
+                <table class="date-table">
+                    <tr>
+                        <td colspan="3" style="background:#f0f0f0; font-weight:bold;">FECHA DE EMISIÓN</td>
+                    </tr>
+                    <tr>
+                        <td>Día</td>
+                        <td>Mes</td>
+                        <td>Año</td>
+                    </tr>
+                    <tr>
+                        <td>{% now "d" %}</td>
+                        <td>{% now "m" %}</td>
+                        <td>{% now "Y" %}</td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+
+        <tr>
+            <td class="info-cell"><strong>MUNICIPIO:</strong> Guanare</td>
+            <td class="info-cell"><strong>Estado:</strong> Portuguesa</td>
+            <td class="info-cell"><strong>ASIC:</strong> El Progreso</td>
+        </tr>
+
+        <tr>
+            <td colspan="3" class="info-cell">
+                <strong>Período:</strong> {{ fecha_inicio|date:"d/m/Y" }} - {{ fecha_fin|date:"d/m/Y" }}
+            </td>
+        </tr>
+    </table>
+
+    {% if filtros_info %}
+    <div class="filtros-aplicados">
+        <strong>Filtros aplicados:</strong> {{ filtros_info|join:", " }}
+    </div>
+    {% endif %}
+
+    <div class="total-general-box">
+        Total General de Pacientes: <strong>{{ totales_por_grupo|get_item:'total_general' }}</strong>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th rowspan="2" class="patologia-cell">PATOLOGÍAS</th>
+                <th rowspan="2" style="width: 5%;">TOTAL</th>
+
+                {% for grupo in grupos_edad %}
+                <th colspan="2" style="width: 6.1%;">{{ grupo }}</th>
+                {% endfor %}
+            </tr>
+            <tr>
+                {% for grupo in grupos_edad %}
+                <th style="width: 3.05%;">M</th>
+                <th style="width: 3.05%;">F</th>
+                {% endfor %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in morbilidad %}
+            <tr>
+                <td class="patologia-cell">{{ item.nombre }}</td>
+                <td>{{ item.total }}</td>
+
+                {% for grupo in grupos_edad %}
+                <td>
+                    {% if item.M|get_item:grupo > 0 %}
+                    X
+                    {% endif %}
+                </td>
+                <td>
+                    {% if item.F|get_item:grupo > 0 %}
+                    X
+                    {% endif %}
+                </td>
+                {% endfor %}
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="20" class="patologia-cell">No hay datos para este período</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+
+        <tfoot>
+            <tr>
+                <td class="patologia-cell" style="text-align: right;">TOTAL</td>
+                <td>{{ totales_por_grupo|get_item:'total_general' }}</td>
+
+                {% for grupo in grupos_edad %}
+                {% with clave_m='M'|combine_strings:'_'|combine_strings:grupo %}
+                <td>{{ totales_por_grupo|get_item:clave_m }}</td>
+                {% endwith %}
+
+                {% with clave_f='F'|combine_strings:'_'|combine_strings:grupo %}
+                <td>{{ totales_por_grupo|get_item:clave_f }}</td>
+                {% endwith %}
+                {% endfor %}
+            </tr>
+        </tfoot>
+    </table>
+
+    <pdf:footer>
+        <div style="width: 100%; border-top: 1px solid #000; padding-top: 5px; font-size: 0.7em;">
+            Código de referencia: Generado el: {{ fecha_actual|date:"d/m/Y h:i A" }} Página <pdf:pagenumber>
+        </div>
+    </pdf:footer>
+
+</body>
+
+</html>

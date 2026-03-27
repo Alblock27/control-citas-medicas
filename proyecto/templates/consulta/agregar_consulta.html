@@ -1,0 +1,296 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/agregar_consulta.css' %}">
+
+<link rel="stylesheet" href="{% static 'css/listar_consultas.css' %}">
+
+<section class="content">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-12">
+        <div class="callout callout-info">
+          <div class="d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="fa fa-stethoscope"></i> Agregar Consulta:</h5>
+            <ol class="breadcrumb mb-0 bg-transparent p-0">
+              <li class="breadcrumb-item"><a href="{% url 'panel' %}">Inicio</a></li>
+              <li class="breadcrumb-item active">Consulta</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+</section>
+
+<section class="content">
+  <div class="container-fluid">
+    <div class="card">
+      <div class="card-header bg-primary">
+        <h3 class="card-title text-white">{% if editar %}Editar{% else %}Nueva{% endif %} Consulta</h3>
+      </div>
+
+      <form method="post" autocomplete="off" id="consultaForm" class="form-container" novalidate>
+        {% csrf_token %}
+
+        <div class="card-body">
+          <!-- Sección de Selección de Cita -->
+          <div class="form-section">
+            <h6 class="section-title">Seleccionar Cita</h6>
+            <div class="form-group">
+              <label for="{{ form.cita.id_for_label }}">Cita {% if form.cita.field.required %}<span class="text-danger"></span>{% endif %}</label>
+              <div class="d-flex align-items-center">
+                {{ form.cita }}
+                {% if not editar and not disable_emergency %}
+                <button type="button" class="btn btn-danger btn-emergencia ml-2" data-toggle="modal"
+                  data-target="#modalEmergencia">
+                  <i class="fas fa-ambulance"></i> Emergencia
+                </button>
+                {% elif editar or disable_emergency %}
+                <button type="button" class="btn btn-secondary ml-2" disabled
+                  title="No se puede registrar emergencia al editar">
+                  <i class="fas fa-ambulance"></i> Emergencia (Bloqueado)
+                </button>
+                {% endif %}
+              </div>
+              <div id="cita_error" class="form-error-container mt-2"></div>
+              {% if not citas_data and not editar %}
+              <small class="text-muted mt-2 d-block">
+                <i class="fas fa-info-circle"></i> Solo citas programadas para hoy.
+              </small>
+              {% endif %}
+            </div>
+          </div>
+
+          <!-- Sección de Información del Paciente -->
+          <div class="form-section mb-5">
+            <h6 class="section-title mb-4">Datos del Paciente</h6>
+            <div id="paciente_info">
+              <div class="row mb-4">
+                <div class="col-md-4">
+                  <div class="form-group">
+                    <label class="input-label">Nombre</label>
+                    <input type="text" id="p_nombre" class="form-control" readonly style="background-color: #e9ecef;" />
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="form-group">
+                    <label class="input-label">Apellido</label>
+                    <input type="text" id="p_apellido" class="form-control" readonly
+                      style="background-color: #e9ecef;" />
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="form-group">
+                    <label class="input-label">Cédula</label>
+                    <input type="text" id="p_cedula" class="form-control" readonly style="background-color: #e9ecef;" />
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label class="input-label">Edad</label>
+                    <input type="text" id="p_edad" class="form-control" readonly style="background-color: #e9ecef;" />
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label class="input-label">Sexo</label>
+                    <input type="text" id="p_sexo" class="form-control" readonly style="background-color: #e9ecef;" />
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label class="input-label">Dirección</label>
+                    <input type="text" id="p_direccion" class="form-control" readonly
+                      style="background-color: #e9ecef;" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sección Tipo de Consulta -->
+          <div class="form-section mb-5">
+            <h6 class="section-title mb-4">Tipo de Consulta</h6>
+            <div class="form-group">
+              <div class="d-flex" style="gap: 1rem; align-items:center; flex-wrap:wrap;">
+                {% for radio in form.tipo_consulta %}
+                <div class="form-check form-check-inline">
+                  {{ radio }}
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+
+            <!-- Sección de Patologías con Checklist -->
+              <div class="mt-4">
+              <label class="input-label">
+                <i class="fas fa-notes-medical mr-2"></i>Patologías/Diagnósticos
+              </label>
+
+              <!-- Buscador de patologías -->
+              <div class="input-group mb-3">
+                <div class="input-group-prepend">
+                  <span class="input-group-text">
+                    <i class="fas fa-search"></i>
+                  </span>
+                </div>
+                <input type="text" id="buscar_patologia" class="form-control"
+                  placeholder="Buscar patología por nombre o código..." autocomplete="off" />
+                <div class="input-group-append">
+                  <button type="button" class="btn btn-warning" data-toggle="modal"
+                    data-target="#modalPatologiaPersonalizada" title="Añadir Patología/Código Personalizado">
+                    <i class="fas fa-plus"></i> Personalizada
+                  </button>
+                </div>
+              </div>
+
+              <!-- Contenedor de patologías seleccionadas -->
+              <div id="patologias_seleccionadas_container" class="mb-3"
+                style="{% if not patologias_previas %}display: none;{% endif %}">
+                <label class="font-weight-bold">Patologías seleccionadas:</label>
+                <div id="patologias_seleccionadas_tags" class="d-flex flex-wrap gap-2"></div>
+              </div>
+
+              <!-- Lista de patologías (checklist) -->
+              <div id="patologias_checklist" class="border rounded p-3"
+                style="max-height: 400px; overflow-y: auto; background-color: #f8f9fa;">
+                <div class="text-center text-muted">
+                  <i class="fas fa-search fa-2x mb-2"></i>
+                  <p>Escriba en el buscador para ver patologías disponibles</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Campo Conducta Seguida -->
+            <div class="mt-4">
+              <label class="input-label">{{ form.conducta_seguida.label }} {% if form.conducta_seguida.field.required %}<span class="text-danger">*</span>{% endif %}</label>
+              {{ form.conducta_seguida }}
+            </div>
+          </div>
+
+          {% if form.non_field_errors %}
+          <div class="alert alert-danger mt-2">
+            <ul class="mb-0">
+              {% for error in form.non_field_errors %}
+              <li>{{ error }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+          {% endif %}
+        </div>
+
+        <div class="card-footer text-center py-4">
+          <button type="submit" class="btn btn-success px-4 mr-3" id="submitBtn">
+            <span class="fa fa-save mr-2"></span> {% if editar %}Actualizar{% else %}Guardar{% endif %}
+          </button>
+          <a href="{% url 'listar_consultas' %}" class="btn btn-danger px-4">
+            <span class="fa fa-undo mr-2"></span> Cancelar
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+{% if not editar %}
+{% include 'consulta/modal_emergencia.html' %}
+{% endif %}
+
+<!-- Modal Patología Personalizada -->
+<div class="modal fade" id="modalPatologiaPersonalizada" tabindex="-1" role="dialog"
+  aria-labelledby="modalPatologiaPersonalizadaLabel" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header bg-warning text-white">
+        <h5 class="modal-title" id="modalPatologiaPersonalizadaLabel">
+          <i class="fas fa-plus-circle mr-2"></i> Agregar Patología Personalizada
+        </h5>
+        <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="formNuevaPatologia">
+          {% csrf_token %}
+          <div class="form-group">
+            <label for="codigoPatologia">Código/Clave <small class="text-danger">(Máx. 100 caracteres)</small></label>
+            <input type="text" class="form-control" id="codigoPatologia" name="codigo" required maxlength="100"
+              placeholder="Ej: COVID-PER" style="text-transform:uppercase">
+            <small class="form-text text-muted">Use un código único y descriptivo.</small>
+          </div>
+          <div class="form-group">
+            <label for="nombrePatologia">Nombre de la Patología</label>
+            <textarea class="form-control" id="nombrePatologia" name="nombre" rows="3" required maxlength="500"
+              placeholder="Ej: Covid-19 Post-secuelas (Personalizado)"></textarea>
+          </div>
+          <div id="patologia-error-message" class="alert alert-danger mt-3 d-none"></div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+        <button type="submit" form="formNuevaPatologia" class="btn btn-warning" id="btnGuardarPatologia">
+          <i class="fas fa-save mr-1"></i> Guardar y Seleccionar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<style>
+  /* Estilos de Patologías */
+  .patologia-checkbox-item {
+    padding: 10px;
+    border-bottom: 1px solid #dee2e6;
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+
+  .patologia-checkbox-item:hover {
+    background-color: #e9ecef;
+  }
+
+  .patologia-checkbox-item:last-child {
+    border-bottom: none;
+  }
+
+  .patologia-tag {
+    display: inline-flex;
+    align-items: center;
+    background-color: #007bff;
+    color: white;
+    padding: 5px 12px;
+    border-radius: 20px;
+    margin: 5px;
+    font-size: 0.875rem;
+  }
+
+  .patologia-tag .remove-tag {
+    margin-left: 8px;
+    cursor: pointer;
+    font-weight: bold;
+  }
+
+  .patologia-tag .remove-tag:hover {
+    color: #ff6b6b;
+  }
+</style>
+
+<script>
+  window.EDITAR_MODE = {{ editar|yesno:"true,false" }};
+  window.API_BUSCAR_PATOLOGIAS_URL = "{% url 'api_buscar_patologias' %}";
+  window.AGREGAR_PATOLOGIA_URL = "{% url 'agregar_patologia_personalizada' %}";
+  window.API_CITA_PACIENTE_URL = "/api/cita/";
+
+  {% if patologias_previas %}
+  window.PATOLOGIAS_PREVIAS = {{ patologias_previas|safe }};
+  {% else %}
+  window.PATOLOGIAS_PREVIAS = [];
+  {% endif %}
+</script>
+<script src="{% static 'js/agregar_consulta.js' %}"></script>
+{% endblock %}

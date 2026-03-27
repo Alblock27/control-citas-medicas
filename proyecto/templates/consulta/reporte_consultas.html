@@ -1,0 +1,148 @@
+﻿{% load static %}
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Reporte de Consultas</title>
+    <style type="text/css">
+        {{ inline_css|safe }}
+    </style>
+</head>
+
+<body>
+
+    <div id="footer_content">
+        <div style="text-align:right; border-top:1px solid #ccc;">
+            Página <pdf:pagenumber>
+        </div>
+    </div>
+
+    <table class="header-table">
+        <tr>
+            <td rowspan="3" style="text-align:center;">
+                <img src="{{ logo_base64 }}" style="width: 120px; height: auto;" alt="Ministerio del Poder Popular para la Salud">
+            </td>
+            <td colspan="3" class="title-cell">REGISTRO DE PACIENTES ATENDIDOS</td>
+            <td rowspan="3">
+                <table class="date-table">
+                    <tr>
+                        <td colspan="3" style="background:#f0f0f0; font-weight:bold;">FECHA DE EMISIÓN</td>
+                    </tr>
+                    <tr>
+                        <td>Día</td>
+                        <td>Mes</td>
+                        <td>Año</td>
+                    </tr>
+                    <tr>
+                        <td>{% now "d" %}</td>
+                        <td>{% now "m" %}</td>
+                        <td>{% now "Y" %}</td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+
+        <tr>
+            <td class="info-cell"><strong>MUNICIPIO:</strong> Guanare</td>
+            <td class="info-cell"><strong>Estado:</strong> Portuguesa</td>
+            <td class="info-cell"><strong>ASIC:</strong> El Progreso</td>
+        </tr>
+
+        <tr>
+            <td colspan="3" class="info-cell">
+                <strong>Médico:</strong>
+                {% if consultas %}
+                {{ consultas.0.medico.nombre_med }} {{ consultas.0.medico.apellido_med }}
+                {% else %}
+                __________
+                {% endif %}
+            </td>
+        </tr>
+    </table>
+
+    <table class="main-table">
+        <thead>
+            <tr>
+                <th rowspan="2">N°</th>
+                <th rowspan="2">PACIENTE</th>
+                <th rowspan="2">CEDULA</th>
+                <th rowspan="2">EDAD</th>
+                <th rowspan="2">SEXO</th>
+                <th rowspan="2">DIRECCIÓN</th>
+                <th colspan="2">CONSULTA</th>
+                <th rowspan="2">DIAGNÓSTICO</th>
+                <th rowspan="2">CONDUCTA</th>
+            </tr>
+            <tr>
+                <th>CN</th>
+                <th>REC</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for consulta in consultas %}
+            <tr>
+                <td class="text-center">{{ forloop.counter }}</td>
+
+                <td>
+                    {% if consulta.cita and consulta.cita.paciente %}
+                    {{ consulta.cita.paciente.nombre_p }} {{ consulta.cita.paciente.apellido_p }}
+                    {% else %}
+                    -
+                    {% endif %}
+                </td>
+
+                <td class="text-center">
+                    {% if consulta.cita and consulta.cita.paciente %}
+                    {% with tipo=consulta.cita.paciente.get_tip_doc_display|default:consulta.cita.paciente.tip_doc|default:"V" %}{{ tipo }}-{{ consulta.cita.paciente.cedula }}{% endwith %}
+                    {% else %}-{% endif %}
+                </td>
+
+                <td class="text-center">
+                    {% if consulta.cita and consulta.cita.paciente %}
+                    {{ consulta.cita.paciente.edad }}
+                    {% else %}-{% endif %}
+                </td>
+
+                <td class="text-center">
+                    {% if consulta.cita and consulta.cita.paciente %}
+                    {{ consulta.cita.paciente.sexo|slice:":1" }}
+                    {% else %}-{% endif %}
+                </td>
+
+                <td>
+                    {% if consulta.cita and consulta.cita.paciente %}
+                    {{ consulta.cita.paciente.direccion|truncatechars:25 }}
+                    {% else %}-{% endif %}
+                </td>
+
+                <td class="text-center">
+                    {% if consulta.tipo_consulta == 'NC' %}X{% endif %}
+                </td>
+                <td class="text-center">
+                    {% if consulta.tipo_consulta == 'REC' %}X{% endif %}
+                </td>
+
+                <td>
+                    {% if consulta.patologia_codigo %}
+                    {{ consulta.patologia_codigo }}
+                    {% else %}
+                    {{ consulta.diagnostico|default:"-"|truncatechars:30 }}
+                    {% endif %}
+                </td>
+
+                <td>{{ consulta.conducta_seguida|default:"-"|truncatechars:20 }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="10" class="text-center">No hay consultas registradas.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</body>
+
+</html>

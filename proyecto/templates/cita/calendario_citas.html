@@ -1,0 +1,377 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="content-header">
+  <div class="container-fluid">
+    <div class="row mb-2">
+      <div class="col-sm-6">
+        <h3 class="title">Calendario de Citas</h3>
+        <p class="title-description">Gestión visual de citas médicas</p>
+      </div>
+      <div class="col-sm-6">
+        <ol class="breadcrumb float-sm-right">
+          <li class="breadcrumb-item"><a href="{% url 'panel' %}">Inicio</a></li>
+          <li class="breadcrumb-item active">Calendario</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="content">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">
+              <i class="fas fa-calendar-alt mr-2"></i>
+              Calendario de Citas
+            </h3>
+            <div class="card-tools">
+              <button type="button" class="btn btn-primary btn-sm" data-toggle="modal" data-target="#modalNuevaCita">
+                <i class="fas fa-plus"></i> Nueva Cita
+              </button>
+            </div>
+          </div>
+          <div class="card-body">
+            <!-- FullCalendar se renderizará aquí -->
+            <div id="calendar"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Modal para nueva cita -->
+<div class="modal fade" id="modalNuevaCita" tabindex="-1" role="dialog">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header bg-primary">
+        <h5 class="modal-title text-white">
+          <i class="fas fa-calendar-plus"></i> Nueva Cita
+        </h5>
+        <button type="button" class="close text-white" data-dismiss="modal">
+          <span>&times;</span>
+        </button>
+      </div>
+      <form id="formNuevaCita" method="post" action="{% url 'agregar_cita' %}">
+        {% csrf_token %}
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Paciente</label>
+            <select name="paciente" id="paciente" class="form-control" required>
+              <option value="">Seleccione un paciente</option>
+              {% for paciente in pacientes %}
+                <option value="{{ paciente.id_paciente }}">
+                  {{ paciente.cedula }} - {{ paciente.nombre_p }} {{ paciente.apellido_p }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label>Médico</label>
+            <select name="medico" id="medico" class="form-control" required>
+              <option value="">Seleccione un médico</option>
+              {% for medico in medicos %}
+                <option value="{{ medico.id_medico }}">
+                  Dr(a). {{ medico.nombre_med }} {{ medico.apellido_med }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label>Fecha de la Cita</label>
+            <input type="date" name="f_cita" id="f_cita" class="form-control" required>
+          </div>
+          
+          <div class="form-group">
+            <label>Motivo de la Cita</label>
+            <textarea name="motiv_c" id="motiv_c" class="form-control" rows="3" required></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">
+            <i class="fas fa-save"></i> Guardar Cita
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal para ver/editar cita -->
+<div class="modal fade" id="modalVerCita" tabindex="-1" role="dialog">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header bg-info">
+        <h5 class="modal-title text-white">
+          <i class="fas fa-calendar-check"></i> Detalles de la Cita
+        </h5>
+        <button type="button" class="close text-white" data-dismiss="modal">
+          <span>&times;</span>
+        </button>
+      </div>
+      <div class="modal-body" id="contenidoCita">
+        <!-- Se cargará dinámicamente -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+        <button type="button" class="btn btn-danger" id="btnEliminarCita">
+          <i class="fas fa-trash"></i> Eliminar
+        </button>
+        <button type="button" class="btn btn-primary" id="btnEditarCita">
+          <i class="fas fa-edit"></i> Editar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_css %}
+<!-- FullCalendar CSS -->
+<link href='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/main.min.css' rel='stylesheet' />
+<style>
+  #calendar {
+    max-width: 100%;
+    margin: 0 auto;
+  }
+  
+  .fc-event {
+    cursor: pointer;
+  }
+  
+  .fc-day-today {
+    background-color: #fff3cd !important;
+  }
+  
+  .fc-event-title {
+    font-weight: 500;
+  }
+  
+  .fc-daygrid-event {
+    white-space: normal !important;
+  }
+</style>
+{% endblock %}
+
+{% block javascript %}
+<!-- FullCalendar JS -->
+<script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js'></script>
+<script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/locales/es.global.min.js'></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  var calendarEl = document.getElementById('calendar');
+  
+  var calendar = new FullCalendar.Calendar(calendarEl, {
+    initialView: 'dayGridMonth',
+    locale: 'es',
+    headerToolbar: {
+      left: 'prev,next today',
+      center: 'title',
+      right: 'dayGridMonth,timeGridWeek,timeGridDay,listWeek'
+    },
+    buttonText: {
+      today: 'Hoy',
+      month: 'Mes',
+      week: 'Semana',
+      day: 'Día',
+      list: 'Lista'
+    },
+    firstDay: 1, // Lunes
+    weekends: true,
+    hiddenDays: [0, 6], // Ocultar sábado y domingo
+    slotMinTime: '08:00:00',
+    slotMaxTime: '18:00:00',
+    allDaySlot: false,
+    height: 'auto',
+    navLinks: true,
+    editable: true,
+    selectable: true,
+    selectMirror: true,
+    dayMaxEvents: true,
+    
+    // Cargar eventos desde el servidor
+    events: '/api/citas/calendario/',
+    
+    // Clic en una fecha vacía para crear nueva cita
+    select: function(info) {
+      $('#f_cita').val(info.startStr);
+      $('#modalNuevaCita').modal('show');
+      calendar.unselect();
+    },
+    
+    // Clic en una cita existente
+    eventClick: function(info) {
+      var citaId = info.event.id;
+      cargarDetallesCita(citaId);
+    },
+    
+    // Arrastrar y soltar cita (cambiar fecha)
+    eventDrop: function(info) {
+      actualizarFechaCita(info.event.id, info.event.startStr);
+    },
+    
+    // Cambiar tamaño de evento
+    eventResize: function(info) {
+      actualizarFechaCita(info.event.id, info.event.startStr);
+    }
+  });
+  
+  calendar.render();
+  
+  // Función para cargar detalles de la cita
+  function cargarDetallesCita(citaId) {
+    fetch(`/api/citas/${citaId}/detalles/`)
+      .then(response => response.json())
+      .then(data => {
+        var contenido = `
+          <div class="row">
+            <div class="col-md-6">
+              <p><strong>Paciente:</strong> ${data.paciente}</p>
+              <p><strong>Cédula:</strong> ${data.cedula}</p>
+            </div>
+            <div class="col-md-6">
+              <p><strong>Médico:</strong> ${data.medico}</p>
+              <p><strong>Fecha:</strong> ${data.fecha}</p>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-12">
+              <p><strong>Motivo:</strong></p>
+              <p>${data.motivo}</p>
+            </div>
+          </div>
+        `;
+        
+        document.getElementById('contenidoCita').innerHTML = contenido;
+        
+        // Configurar botones
+        document.getElementById('btnEliminarCita').onclick = function() {
+          if (confirm('¿Está seguro de eliminar esta cita?')) {
+            eliminarCita(citaId);
+          }
+        };
+        
+        document.getElementById('btnEditarCita').onclick = function() {
+          window.location.href = `/editar_cita/${citaId}/`;
+        };
+        
+        $('#modalVerCita').modal('show');
+      })
+      .catch(error => {
+        console.error('Error al cargar detalles:', error);
+        alert('Error al cargar los detalles de la cita');
+      });
+  }
+  
+  // Función para actualizar fecha de cita
+  function actualizarFechaCita(citaId, nuevaFecha) {
+    fetch(`/api/citas/${citaId}/actualizar-fecha/`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': getCookie('csrftoken')
+      },
+      body: JSON.stringify({
+        nueva_fecha: nuevaFecha
+      })
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        calendar.refetchEvents();
+        mostrarMensaje('Fecha actualizada correctamente', 'success');
+      } else {
+        alert('Error al actualizar la fecha: ' + data.error);
+        calendar.refetchEvents(); // Revertir cambios
+      }
+    })
+    .catch(error => {
+      console.error('Error:', error);
+      alert('Error al actualizar la fecha');
+      calendar.refetchEvents();
+    });
+  }
+  
+  // Función para eliminar cita
+  function eliminarCita(citaId) {
+    fetch(`/eliminar_cita/${citaId}/`, {
+      method: 'GET'
+    })
+    .then(response => {
+      if (response.ok) {
+        calendar.refetchEvents();
+        $('#modalVerCita').modal('hide');
+        mostrarMensaje('Cita eliminada correctamente', 'success');
+      } else {
+        alert('Error al eliminar la cita');
+      }
+    })
+    .catch(error => {
+      console.error('Error:', error);
+      alert('Error al eliminar la cita');
+    });
+  }
+  
+  // Función para obtener cookie CSRF
+  function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+      const cookies = document.cookie.split(';');
+      for (let i = 0; i < cookies.length; i++) {
+        const cookie = cookies[i].trim();
+        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+          cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+          break;
+        }
+      }
+    }
+    return cookieValue;
+  }
+  
+  // Función para mostrar mensajes
+  function mostrarMensaje(mensaje, tipo) {
+    // Implementar según tu sistema de notificaciones
+    alert(mensaje);
+  }
+  
+  // Manejar envío del formulario de nueva cita
+  document.getElementById('formNuevaCita').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    var formData = new FormData(this);
+    
+    fetch(this.action, {
+      method: 'POST',
+      body: formData,
+      headers: {
+        'X-CSRFToken': getCookie('csrftoken')
+      }
+    })
+    .then(response => {
+      if (response.ok) {
+        calendar.refetchEvents();
+        $('#modalNuevaCita').modal('hide');
+        this.reset();
+        mostrarMensaje('Cita creada correctamente', 'success');
+      } else {
+        alert('Error al crear la cita');
+      }
+    })
+    .catch(error => {
+      console.error('Error:', error);
+      alert('Error al crear la cita');
+    });
+  });
+});
+</script>
+{% endblock %}

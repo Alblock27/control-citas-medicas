@@ -1,0 +1,143 @@
+/* ===========================================
+   SECCIÓN 1 — FIX GENERAL DE ESPACIOS
+   =========================================== */
+
+/* Márgenes entre sidebar y contenido */
+.content-wrapper {
+    margin-left: 250px !important;   /* ancho del sidebar */
+    padding: 0 !important;           /* NO padding lateral */
+}
+
+@media (max-width: 768px) {
+    .content-wrapper {
+        margin-left: 0 !important;
+    }
+}
+
+/* Remover padding interno extra */
+.content {
+    padding: 10px 0 0 0 !important; /* solo espacio arriba */
+}
+
+/* Container sin padding fantasma */
+.container-fluid,
+.container-fluid.px-0 {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+}
+
+
+/* ===========================================
+   SECCIÓN 2 — LISTAR PACIENTES (TABLAS + BOTONES)
+   =========================================== */
+
+.card {
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.card-header {
+    display: flex;
+    flex-wrap: wrap !important;
+    align-items: center;
+    gap: 10px !important;
+}
+
+.card-header form {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+    gap: 10px;
+}
+
+.card-header .input-group {
+    flex: 1 1 350px !important;
+}
+
+.card-header .ml-auto {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.table-responsive {
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow-x: auto !important;
+}
+
+.table {
+    width: 100% !important;
+}
+
+.table .btn {
+    white-space: nowrap !important;
+}
+
+
+/* ===========================================
+   SECCIÓN 3 — FORMULARIOS
+   =========================================== */
+
+.form-group {
+    margin-bottom: 15px !important;
+}
+
+.form-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.form-row .form-group {
+    flex: 1 1 300px;
+}
+
+.input-group {
+    display: flex;
+    flex-wrap: nowrap;
+}
+
+@media (max-width: 576px) {
+    .input-group {
+        flex-wrap: wrap !important;
+    }
+    .input-group > * {
+        width: 100% !important;
+    }
+}
+
+.card-footer {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+
+/* ===========================================
+   SECCIÓN 4 — TÍTULOS + BREADCRUMB
+   =========================================== */
+
+.content-header .container-fluid {
+    padding-left: 0 !important;
+}
+
+.title-description {
+    margin-bottom: 10px !important;
+}
+
+.breadcrumb {
+    flex-wrap: wrap;
+    margin-top: 10px;
+}
+
+
+/* ===========================================
+   SECCIÓN 5 — ARREGLOS EXTRAS
+   =========================================== */
+
+.row {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+}

@@ -1,0 +1,280 @@
+
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Iniciar Sesión</title>
+  <link rel="stylesheet" href="/static/adminlte/plugins/fontawesome-free/css/all.min.css">
+  <link rel="stylesheet" href="/static/adminlte/dist/css/adminlte.min.css">
+  <link rel="stylesheet" href="/static/adminlte/plugins/icheck-bootstrap/icheck-bootstrap.min.css">
+  <link rel="stylesheet" href="/static/css/login.css">
+  <style>
+    body.login-page {
+      background: linear-gradient(135deg, #e0e7ff 0%, #f8fafc 100%);
+    }
+    .login-box {
+      margin-top: 5vh;
+      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.2);
+      border-radius: 18px;
+      background: rgba(255,255,255,0.95);
+      padding-bottom: 30px;
+    }
+    .card.card-outline.card-primary {
+      border-radius: 18px;
+      border: none;
+      box-shadow: 0 4px 24px 0 rgba(31, 38, 135, 0.15);
+    }
+    .card-header.text-center {
+      background: linear-gradient(90deg, #2563eb 0%, #60a5fa 100%);
+      border-radius: 18px 18px 0 0;
+      color: #fff;
+      padding: 1.5rem 1rem 1rem 1rem;
+    }
+    .h1 {
+      font-weight: bold;
+      letter-spacing: 2px;
+      font-size: 2.5rem;
+      color: #fff;
+      margin-bottom: 0;
+    }
+    .btn-primary, .btn-success {
+      border-radius: 8px;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+    .modal-content {
+      border-radius: 16px;
+      box-shadow: 0 4px 24px 0 rgba(31, 38, 135, 0.15);
+    }
+    .modal-header {
+      background: linear-gradient(90deg, #2563eb 0%, #60a5fa 100%);
+      color: #fff;
+      border-radius: 16px 16px 0 0;
+    }
+    .modal-title {
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+    .form-control:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 0.2rem rgba(37,99,235,.25);
+    }
+    .alert {
+      border-radius: 8px;
+    }
+    .mb-0.text-right {
+      margin-bottom: 30px !important;
+    }
+    .form-error {
+      font-size: 0.875rem;
+    }
+  </style>
+</head>
+<body class="hold-transition login-page">
+
+<div class="login-box">
+  <div class="card card-outline card-primary">
+    <div class="card-header text-center p-0" style="background: #2563eb; border-top-left-radius: 18px; border-top-right-radius: 18px;">
+      <img src="/static/BarrioAdentro.jpg" alt="Misión Barrio Adentro"
+        style="width: 100%; object-fit: contain; padding: 10px;">
+      <div class="h1"><i class="fas fa-user-md"></i> <b>CTP</b></div>
+    </div>
+    <div class="card-body">
+      
+      <p class="login-box-msg">Inicia sesión para continuar</p>
+      <form id="login-form" method="POST" autocomplete="off" novalidate>
+        <input type="hidden" name="csrfmiddlewaretoken" value="JMtk8g0MjGxaF29QvQcj86TuT9a14wuomAc5uRDlCd9lLwB7DbOFZNlRpybdhjLB">
+        <div class="input-group mb-3">
+          <input type="text" class="form-control" placeholder="Usuario" id="username" name="username" required>
+          <div class="input-group-append">
+            <div class="input-group-text">
+              <span class="fas fa-user"></span>
+            </div>
+          </div>
+        </div>
+        <div class="input-group mb-3">
+          <input type="password" class="form-control" placeholder="Contraseña" id="password" name="password" required>
+          <div class="input-group-append">
+            <div class="input-group-text">
+              <span class="fas fa-lock"></span>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-8">
+            <div class="icheck-primary">
+              <input type="checkbox" id="remember">
+              <label for="remember">Recordarme</label>
+            </div>
+          </div>
+          <div class="col-4">
+            <button type="submit" class="btn btn-primary btn-block">Ingresar</button>
+          </div>
+        </div>
+        <div class="text-center mt-4">
+          ¿No tienes cuenta? <a href="#" class="text-primary" data-toggle="modal" data-target="#modalRegistro">Regístrate aquí</a>
+        </div>
+      </form>
+      <div class="error-container mt-3"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="modalRegistro" tabindex="-1" role="dialog" aria-labelledby="modalRegistroLabel" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalRegistroLabel"><i class="fas fa-user-plus"></i> Registrar nuevo usuario</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="register-form" method="POST" action="/registrar/">
+          <input type="hidden" name="csrfmiddlewaretoken" value="JMtk8g0MjGxaF29QvQcj86TuT9a14wuomAc5uRDlCd9lLwB7DbOFZNlRpybdhjLB">
+          <div class="form-group mb-4">
+            <label for="id_nombre_usuario">Nombre de Usuario</label>
+            <input type="text" name="nombre_usuario" maxlength="255" class="form-control" id="id_nombre_usuario" required>
+          </div>
+          <div class="form-group mb-4">
+            <label for="id_contraseña">Contraseña</label>
+            <input type="password" name="contraseña" class="form-control" id="id_contraseña" required>
+          </div>
+          <div class="form-group mb-4">
+            <label for="id_rol">Rol</label>
+            <select name="rol" id="id_rol" class="form-control" required>
+              <option value="">Seleccione un rol...</option>
+              <option value="enfermera">Enfermera</option>
+              <option value="medico">Médico Coordinador</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-success btn-block mt-3">Registrar</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/static/adminlte/plugins/jquery/jquery.min.js"></script>
+<script src="/static/adminlte/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="/static/adminlte/dist/js/adminlte.min.js"></script>
+<script>
+$(document).ready(function() {
+  $('#id_contraseña').attr('maxlength', 8);
+  $('#id_contraseña').on('input', function() {
+    if (this.value.length > 8) {
+      this.value = this.value.slice(0, 8);
+    }
+  });
+  
+  $('#id_nombre_usuario, #id_contraseña, #id_rol').on('input change', function() {
+    let usuario = $('#id_nombre_usuario').val().trim();
+    let pass = $('#id_contraseña').val().trim();
+    let rol = $('#id_rol').val();
+    let valid = true;
+    let msg = '';
+    $('#register-form .form-error').remove();
+    
+    if (!usuario) {
+      msg = 'El usuario es obligatorio.';
+      valid = false;
+    } else if (usuario.length < 4) {
+      msg = 'El usuario debe tener al menos 4 caracteres.';
+      valid = false;
+    } else if (!/^[a-zA-Z0-9_]+$/.test(usuario)) {
+      msg = 'El usuario solo puede contener letras, números y guiones bajos.';
+      valid = false;
+    }
+    
+    if (!pass) {
+      msg = 'La contraseña es obligatoria.';
+      valid = false;
+    } else if (pass.length !== 8) {
+      msg = 'La contraseña debe tener exactamente 8 caracteres.';
+      valid = false;
+    }
+    
+    if (!rol) {
+      msg = 'Debe seleccionar un rol.';
+      valid = false;
+    } else if (rol !== 'enfermera' && rol !== 'medico') {
+      msg = 'Seleccione un rol válido.';
+      valid = false;
+    }
+    
+    if (!valid) {
+      $('#register-form button[type=submit]').prop('disabled', true);
+      if(!$('#register-form .form-error').length) {
+        $('#register-form').append('<div class="form-error text-danger mt-2">'+msg+'</div>');
+      }
+    } else {
+      $('#register-form button[type=submit]').prop('disabled', false);
+      $('#register-form .form-error').remove();
+    }
+  });
+  
+  $('#modalRegistro').on('show.bs.modal', function () {
+    $('#register-form .form-error').remove();
+    $('#register-form button[type=submit]').prop('disabled', false);
+    $('#register-form')[0].reset();
+  });
+
+  $('#login-form input').on('input', function() {
+    let usuario = $('#username').val().trim();
+    let pass = $('#password').val().trim();
+    let valid = true;
+    let msg = '';
+    
+    if (!usuario) {
+      msg = 'El usuario es obligatorio.';
+      valid = false;
+    }
+    if (!pass) {
+      msg = 'La contraseña es obligatoria.';
+      valid = false;
+    }
+    
+    $('#login-form .form-error').remove();
+    if (!valid) {
+      $('#login-form button[type=submit]').prop('disabled', true);
+      $('#login-form').append('<div class="form-error text-danger mt-2">'+msg+'</div>');
+    } else {
+      $('#login-form button[type=submit]').prop('disabled', false);
+    }
+  });
+});
+</script>
+
+<div id="preloader" style="position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:9999;background:rgba(255,255,255,0.97);display:none;align-items:center;justify-content:center;">
+  <div style="display:flex;flex-direction:column;align-items:center;">
+    <img src="/static/BarrioAdentro.jpg" alt="Misión Barrio Adentro" style="width:120px;height:auto;margin-bottom:24px;" />
+    <div class="spinner-border text-primary" style="width: 4rem; height: 4rem;" role="status">
+      <span class="sr-only">Cargando...</span>
+    </div>
+    <div style="margin-top:18px;font-size:1.5em;color:#2563eb;font-weight:bold;">Cargando...</div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const form = document.getElementById('login-form');
+  const preloader = document.getElementById('preloader');
+
+  if (form && preloader) {
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      preloader.style.display = 'flex';
+
+      setTimeout(function() {
+        form.submit();
+      }, 1000);
+    });
+  }
+});
+</script>
+
+</body>
+</html>

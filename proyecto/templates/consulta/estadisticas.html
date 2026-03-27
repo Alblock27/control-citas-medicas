@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/estadisticas_consulta.css' %}">
+<link rel="stylesheet" href="{% static 'css/estadisticas_patologias.css' %}">
+
+<style>
+    /* Ocultar los botones originales pero mantenerlos en el DOM */
+    .filters-grid.original-buttons {
+        display: none !important;
+    }
+</style>
+
+<div class="main-container">
+  <div class="max-width-container">
+    <div class="header-card">
+      <div class="header-content">
+        <div class="header-left">
+          <h1 class="main-title">Estadísticas de Pacientes Atendidos</h1>
+          <p class="subtitle">
+            Análisis de pacientes con consultas realizadas - <span id="dateRangeLabel">Año Actual</span>
+          </p>
+        </div>
+        <div class="header-right">
+          <div class="total-count" id="totalCount">0</div>
+          <div class="total-label">Pacientes Atendidos</div>
+        </div>
+      </div>
+
+      <div class="filters-container">
+        <div class="filters-header">
+          <div class="filters-title">
+            <i class="fas fa-calendar-alt"></i> 
+            <h3>Filtros de Período y Género</h3>
+          </div>
+          <button id="toggleFilters" class="toggle-btn" type="button" aria-expanded="false" aria-controls="filtersContent">
+            <i class="fas fa-filter"></i>
+            <span id="toggleText">Mostrar</span>
+            <i id="chevron" class="fas fa-chevron-down chevron"></i>
+          </button>
+        </div>
+
+        <div id="filtersContent" class="filters-content hidden" aria-hidden="true">
+
+          <!-- NUEVO: Selector de período visible -->
+          <div style="margin-bottom: 20px;">
+            <label for="periodoFilter">Filtrar por Período:</label>
+            <select id="periodoFilter" class="date-input" style="width: 100%;">
+              <option value="year">Año</option>
+              <option value="today">Hoy</option>
+              <option value="week">Semana</option>
+              <option value="month">Mes</option>
+              <option value="quarter">Trimestre</option>
+              <option value="custom">Personalizado</option>
+            </select>
+          </div>
+
+          <!-- Botones originales OCULTOS pero funcionales -->
+          <div class="filters-grid original-buttons" style="margin-bottom: 20px;">
+            <button type="button" class="filter-btn active" data-filter="year">Año</button>
+            <button type="button" class="filter-btn" data-filter="today">Hoy</button>
+            <button type="button" class="filter-btn" data-filter="week">Semana</button>
+            <button type="button" class="filter-btn" data-filter="month">Mes</button>
+            <button type="button" class="filter-btn" data-filter="quarter">Trimestre</button>
+            <button type="button" class="filter-btn" data-filter="custom">Personalizado</button>
+          </div>
+
+          <!-- Rango fecha personalizado -->
+          <div id="customDateInputs" class="custom-dates hidden filters-grid" style="grid-template-columns: repeat(2, 1fr); grid-gap: 20px; margin-bottom: 20px;">
+            <div>
+              <label for="startDate">Desde:</label>
+              <input type="date" id="startDate" class="date-input" style="width: 100%;">
+            </div>
+            <div>
+              <label for="endDate">Hasta:</label>
+              <input type="date" id="endDate" class="date-input" style="width: 100%;">
+            </div>
+          </div>
+
+          <!-- Filtros demográficos: género y rango de edad -->
+          <div class="filters-grid" style="grid-template-columns: repeat(3, 1fr); grid-gap: 20px; margin-bottom: 20px; align-items: end;">
+            <div>
+              <label for="genderSelect">Género</label>
+              <select id="genderSelect" class="date-input">
+                <option value="">Todos</option>
+                <option value="Masculino">Masculino</option>
+                <option value="Femenino">Femenino</option>
+              </select>
+            </div>
+            <div>
+              <label for="ageMin">Edad mínima</label>
+              <input type="number" id="ageMin" min="0" placeholder="Ej: 18" class="date-input" inputmode="numeric" pattern="[0-9]*">
+            </div>
+            <div>
+              <label for="ageMax">Edad máxima</label>
+              <input type="number" id="ageMax" min="0" placeholder="Ej: 65" class="date-input" inputmode="numeric" pattern="[0-9]*">
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <div class="content-grid">
+      <div class="chart-card" style="grid-column: 1 / -1;">
+        <h3 class="card-subtitle">Pacientes Atendidos</h3>
+        <div class="chart-wrapper">
+          <canvas id="pacientes-chart"></canvas>
+          <p id="noDataMessage" class="no-data-msg hidden">No hay datos para el período seleccionado</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="buttons-center-container">
+      <div class="text-center mb-3">
+        <a href="{% url 'reporte_pacientes_general_atendidos' %}" target="_blank" class="btn btn-outline-danger btn-sm">
+          <i class="fa fa-file-pdf"></i> Imprimir Reporte General
+        </a>
+        <button id="btnReporteRango" type="button" class="btn btn-outline-danger btn-sm">
+          <i class="fa fa-calendar-alt"></i> Reporte por Rango de Fechas
+        </button>
+        <a href="{% url 'reporte_morbilidad_general' %}" target="_blank" class="btn btn-outline-danger btn-sm">
+          <i class="fa fa-chart-bar"></i> Reporte Morbilidad (Telegran)
+        </a>
+        <button id="btnReporteMorbilidadRango" type="button" class="btn btn-outline-danger btn-sm">
+          <i class="fa fa-calendar-check"></i> Morbilidad por Rango
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="{% static 'AdminLTE-3.2.0/plugins/chart.js/Chart.min.js' %}"></script>
+<script src="{% static 'js/estadisticas.js' %}"></script>
+
+{% endblock %}

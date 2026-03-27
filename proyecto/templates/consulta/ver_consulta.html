@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card mb-8">
+  <h2>Detalle de Consulta</h2>
+  <ul style="list-style:none; padding:0;">
+    <li><strong>ID:</strong> {{ consulta.id }}</li>
+    <li><strong>Paciente:</strong> {{ consulta.paciente }}</li>
+    <li><strong>Médico:</strong> {{ consulta.medico }}</li>
+    <li><strong>Diagnóstico:</strong> {{ consulta.diagnostico }}</li>
+    <li><strong>Tratamiento:</strong> {{ consulta.tratamiento }}</li>
+    <li><strong>Fecha:</strong> {{ consulta.f_consul }}</li>
+  </ul>
+  <a href="{% url 'listar_consultas' %}" class="primary-btn" style="background:#e5e7eb; color:#111827;">Volver</a>
+</div>
+{% endblock %}

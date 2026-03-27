@@ -1,0 +1,280 @@
+{% load static %}
+<!-- Modal para registro de emergencia -->
+<div class="modal fade" id="modalEmergencia" tabindex="-1" role="dialog" aria-labelledby="modalEmergenciaLabel"
+  aria-hidden="true">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header bg-danger">
+        <h5 class="modal-title text-white" id="modalEmergenciaLabel">
+          <i class="fas fa-ambulance mr-2"></i>Registro de Paciente de Emergencia
+        </h5>
+        <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="formEmergencia" method="post" action="" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="es_emergencia" value="true">
+
+          <!-- Alerta de errores -->
+          <div id="errorAlert" class="alert alert-danger" style="display: none;">
+            <ul id="errorList"></ul>
+          </div>
+
+          <h6 class="mb-3 text-primary"><i class="fas fa-user mr-2"></i>Datos del Paciente</h6>
+
+          <div class="form-row">
+            <div class="form-group col-md-6">
+              <label for="tip_doc">Tipo de Documento <span class="text-danger">*</span></label>
+              <select name="tip_doc" id="tip_doc" class="form-control" required>
+                <option value="V" selected>V</option>
+                <option value="J">J</option>
+                <option value="E">E</option>
+                <option value="PN">PN</option>
+              </select>
+            </div>
+            <div class="form-group col-md-6">
+              <label for="cedula">Cédula <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" name="cedula" id="cedula" required maxlength="10"
+                pattern="\d{7,10}" oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                title="La cédula debe contener solo números, entre 7 y 10 dígitos" placeholder="Ej: 12345678">
+              <small class="form-text text-muted">Entre 7 y 10 dígitos</small>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group col-md-6">
+              <label for="nombre_p">Nombre <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" name="nombre_p" id="nombre_p" required
+                pattern="[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+"
+                oninput="this.value = this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]/g, '')"
+                title="El nombre debe contener solo letras y espacios" placeholder="Nombre del paciente">
+            </div>
+            <div class="form-group col-md-6">
+              <label for="apellido_p">Apellido <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" name="apellido_p" id="apellido_p" required
+                pattern="[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+"
+                oninput="this.value = this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]/g, '')"
+                title="El apellido debe contener solo letras y espacios" placeholder="Apellido del paciente">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group col-md-6">
+              <label for="f_nac">Fecha de Nacimiento <span class="text-danger">*</span></label>
+              <input type="date" class="form-control" name="f_nac" id="f_nac" required>
+            </div>
+            <div class="form-group col-md-6">
+              <label for="edad">Edad <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" name="edad" id="edad" readonly
+                placeholder="Se calcula automáticamente">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group col-md-6">
+              <label for="sexo">Sexo <span class="text-danger">*</span></label>
+              <select name="sexo" id="sexo" class="form-control" required>
+                <option value="">Seleccione...</option>
+                <option value="Masculino">Masculino</option>
+                <option value="Femenino">Femenino</option>
+              </select>
+            </div>
+            <div class="form-group col-md-6">
+              <label for="direccion">Dirección <span class="text-danger">*</span></label>
+              <textarea class="form-control" name="direccion" id="direccion" required rows="2"
+                placeholder="Dirección del paciente"></textarea>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group col-md-12">
+              <label for="medico">Médico <span class="text-danger">*</span></label>
+              <select name="medico" id="medico" class="form-control" required>
+                <option value="">Seleccione un médico...</option>
+                {% for medico in medicos %}
+                <option value="{{ medico.id_medico }}">
+                  Dr. {{ medico.nombre_med }} {{ medico.apellido_med }} - {{ medico.especialida }}
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="d-block">Tipo de teléfono</label>
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="checkbox" id="tieneTelMovilEmerg" value="1">
+              <label class="form-check-label" for="tieneTelMovilEmerg">Teléfono móvil</label>
+            </div>
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="checkbox" id="tieneTelCasaEmerg" value="1">
+              <label class="form-check-label" for="tieneTelCasaEmerg">Teléfono de casa</label>
+            </div>
+          </div>
+
+          <!-- Teléfono Móvil -->
+          <div class="form-row d-none" id="telefonoMovilGroupEmerg">
+            <div class="form-group col-md-4">
+              <label for="cod_telef_p">Código de Móvil</label>
+              <select name="cod_telef_p" id="cod_telef_p" class="form-control">
+                <option value="">Seleccione código</option>
+                <option value="0412">0412</option>
+                <option value="0422">0422</option>
+                <option value="0414">0414</option>
+                <option value="0424">0424</option>
+                <option value="0416">0416</option>
+                <option value="0426">0426</option>
+              </select>
+            </div>
+            <div class="form-group col-md-8">
+              <label for="telefono_movil_p">Teléfono Móvil</label>
+              <input type="text" class="form-control" name="telefono_movil_p" id="telefono_movil_p" maxlength="7"
+                pattern="\d{7}" oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                title="El teléfono debe contener exactamente 7 números" placeholder="1234567">
+              <small class="form-text text-muted">7 dígitos</small>
+            </div>
+          </div>
+
+          <!-- Teléfono de Casa -->
+          <div class="form-row d-none" id="telefonoCasaGroupEmerg">
+            <div class="form-group col-md-4">
+              <label for="cod_telef_casa_emerg">Código de Casa</label>
+              <select name="cod_telef_casa" id="cod_telef_casa_emerg" class="form-control">
+                <option value="">Seleccione código</option>
+                <option value="0212">0212</option>
+                <option value="0243">0243</option>
+                <option value="0241">0241</option>
+                <option value="0251">0251</option>
+                <option value="0255">0255</option>
+                <option value="0276">0276</option>
+              </select>
+            </div>
+            <div class="form-group col-md-8">
+              <label for="telefono_casa_emerg">Teléfono de Casa</label>
+              <input type="text" class="form-control" name="telefono_casa" id="telefono_casa_emerg" maxlength="7"
+                pattern="\d{7}" oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                title="El teléfono debe contener exactamente 7 números" placeholder="1234567">
+              <small class="form-text text-muted">7 dígitos</small>
+            </div>
+          </div>
+
+          <hr class="my-4">
+
+          <h6 class="mb-3 text-primary"><i class="fas fa-notes-medical mr-2"></i>Datos de la Consulta</h6>
+
+          <div class="form-row">
+            <div class="form-group col-md-12">
+              <label>Tipo de Consulta <span class="text-danger"></span></label>
+              <div class="d-flex">
+                <div class="custom-control custom-radio mr-4">
+                  <input type="radio" id="tipoNC_emerg" name="tipo_consulta" value="NC" class="custom-control-input"
+                    required checked>
+                  <label class="custom-control-label" for="tipoNC_emerg">NC (Nueva Consulta)</label>
+                </div>
+                <div class="custom-control custom-radio">
+                  <input type="radio" id="tipoREC_emerg" name="tipo_consulta" value="REC" class="custom-control-input"
+                    required>
+                  <label class="custom-control-label" for="tipoREC_emerg">REC (Reconsulta)</label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group col-md-12">
+              <label for="buscar_patologia_emerg">
+                <i class="fas fa-notes-medical mr-2"></i>Patologías/Diagnósticos
+              </label>
+
+              <!-- Buscador -->
+              <div class="input-group mb-2">
+                <div class="input-group-prepend">
+                  <span class="input-group-text">
+                    <i class="fas fa-search"></i>
+                  </span>
+                </div>
+                <input type="text" id="buscar_patologia_emerg" class="form-control" placeholder="Buscar patología..."
+                  autocomplete="off" />
+              </div>
+
+              <!-- Patologías seleccionadas -->
+              <div id="patologias_seleccionadas_emerg" style="display: none; margin-bottom: 10px;">
+                <label class="font-weight-bold">Seleccionadas:</label>
+                <div id="patologias_tags_emerg" class="d-flex flex-wrap gap-2"></div>
+              </div>
+
+              <!-- Lista de patologías -->
+              <div id="patologias_list_emerg" class="border rounded p-2"
+                style="max-height: 200px; overflow-y: auto; background-color: #f8f9fa;">
+                <div class="text-center text-muted">
+                  <small>Escriba para buscar patologías</small>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group col-md-12">
+              <label for="motivo">Motivo de la Emergencia <span class="text-danger">*</span></label>
+              <textarea name="motivo" id="motivo" class="form-control" rows="3"
+                placeholder="Describa brevemente el motivo de la atención" required></textarea>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group col-md-12">
+              <label for="conducta_seguida">Conducta Seguida <span class="text-danger">*</span></label>
+              <textarea name="conducta_seguida" id="conducta_seguida" class="form-control" rows="3"
+                placeholder="Describa la conducta seguida" required></textarea>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">
+              <i class="fas fa-times mr-2"></i>Cerrar
+            </button>
+            <button type="submit" class="btn btn-danger" id="btnGuardarEmergencia">
+              <i class="fas fa-save mr-2"></i>Registrar Paciente de Emergencia
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .patologia-tag {
+    display: inline-flex;
+    align-items: center;
+    background-color: #dc3545;
+    color: white;
+    padding: 3px 10px;
+    border-radius: 15px;
+    margin: 3px;
+    font-size: 0.8rem;
+  }
+
+  .patologia-tag .remove-tag {
+    margin-left: 5px;
+    cursor: pointer;
+    font-weight: bold;
+  }
+
+  .patologia-checkbox-item-small {
+    padding: 5px;
+    border-bottom: 1px solid #dee2e6;
+    font-size: 0.85rem;
+  }
+
+  .patologia-checkbox-item-small:hover {
+    background-color: #e9ecef;
+  }
+</style>
+
+<script>
+  window.API_BUSCAR_PATOLOGIAS_URL = "{% url 'api_buscar_patologias' %}";
+</script>
+<script src="{% static 'js/emergencia.js' %}"></script>

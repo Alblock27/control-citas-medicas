@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/listar_citas.css' %}">
+<script src='{% static "inventario2/js/eliminarEntradas.js" %}'></script>
+
+<section class="content">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-12">
+        <div class="callout callout-info">
+          <div class="d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="fa fa-calendar-check"></i> Listado de citas:</h5>
+            <ol class="breadcrumb mb-0 bg-transparent p-0">
+              <li class="breadcrumb-item"><a href="{% url 'panel' %}">Inicio</a></li>
+              <li class="breadcrumb-item active">Citas</li>
+            </ol>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header d-flex gap-2 align-items-center" style="background: none; border: none;">
+            <form method="get" class="d-flex w-100 mb-0">
+              <div class="input-group" style="max-width:640px;">
+                <input type="text" name="q" class="form-control form-control-sm" placeholder="Cédula o nombre del paciente" value="{{ request.GET.q|default:'' }}">
+                <button class="btn btn-primary btn-sm" type="submit">Buscar</button>
+              </div>
+              <div class="ml-auto d-flex align-items-center gap-2">
+                <a href="{% url 'agregar_cita' %}" class="btn btn-primary btn-sm">
+                  <i class="far fa-calendar-plus"></i>
+                  <span class="d-none d-sm-inline"> Registrar</span>
+                </a>
+                <a href="{% url 'reporte_citas' %}" target="_blank" class="btn btn-outline-danger btn-sm">
+                  <i class="fa fa-file-pdf"></i>
+                  <span class="d-none d-sm-inline"> Imprimir PDF</span>
+                </a>
+              </div>
+            </form>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table id="example1" class="table table-bordered table-striped table-sm w-100">
+                <thead>
+                  <tr>
+                    <th>Nº</th>
+                    <th>Paciente</th>
+                    <th>Médico</th>
+                    <th>Fecha</th>
+                    <th>Motivo</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for cita in tabla %}
+                  <tr>
+                    <td>{{ page_obj.start_index | add:forloop.counter0 }}</td>
+                    <td>{{ cita.paciente }}</td>
+                    <td>{{ cita.medico }}</td>
+                    <td>{{ cita.f_cita }}</td>
+                    <td>{{ cita.motiv_c }}</td>
+                    <td>
+                      {% if puede_editar %}
+                        <a href="{% url 'editar_cita' p=cita.id_cita %}" class="btn btn-warning btn-sm" title="Editar"><i class="fas fa-edit"></i></a>
+                      {% else %}
+                        <span class="btn btn-warning btn-sm disabled" title="No tienes permiso para editar" style="pointer-events:none; opacity:0.5;"><i class="fas fa-edit"></i></span>
+                      {% endif %}
+
+                      {% if puede_eliminar %}
+                        <a href="{% url 'eliminar_cita' p=cita.id_cita %}" class="btn btn-danger btn-sm eliminar-btn" title="Eliminar"><i class="fas fa-trash-alt"></i></a>
+                        {% if not puede_eliminar %}disabled title="No tienes permiso para eliminar"{% endif %}</a>
+                      {% else %}
+                        <span class="btn btn-danger btn-sm disabled" title="No tienes permiso para eliminar" style="pointer-events:none; opacity:0.5;"><i class="fas fa-trash-alt"></i></span>
+                      {% endif %}
+                    </td>
+                  </tr>
+                  {% empty %}
+                  <tr><td colspan="6">No hay citas registradas.</td></tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+              {% if page_obj and page_obj.has_other_pages %}
+<div class="card-footer d-flex flex-column gap-2">
+  <div class="d-flex justify-content-between align-items-center mb-1">
+    <small class="text-muted">Mostrando {{ start_index }}–{{ end_index }} de {{ total_count }}</small>
+    <small class="text-muted">Página {{ current_page }} de {{ total_pages }}</small>
+  </div>
+  <nav aria-label="Paginación">
+    <ul class="pagination justify-content-center mb-0">
+      <li class="page-item {% if not page_obj.has_previous %}disabled{% endif %}">
+        <a class="page-link" href="?{% if base_query %}{{ base_query }}&{% endif %}page=1">&laquo; Primera</a>
+      </li>
+      
+      <li class="page-item {% if not page_obj.has_previous %}disabled{% endif %}">
+        {% if page_obj.has_previous %}
+          <a class="page-link" href="?{% if base_query %}{{ base_query }}&{% endif %}page={{ page_obj.previous_page_number }}">Anterior</a>
+        {% else %}
+          <a class="page-link" href="#" onclick="return false;">Anterior</a>
+        {% endif %}
+      </li>
+      {% if start_page > 2 %}
+        <li class="page-item disabled"><span class="page-link">...</span></li>
+      {% elif start_page == 2 %}
+        <li class="page-item"><a class="page-link" href="?{% if base_query %}{{ base_query }}&{% endif %}page=2">2</a></li>
+      {% endif %}
+      
+      {% for num in page_range_display %}
+        <li class="page-item {% if current_page == num %}active{% endif %}">
+          <a class="page-link" href="?{% if base_query %}{{ base_query }}&{% endif %}page={{ num }}">{{ num }}</a>
+        </li>
+      {% endfor %}
+      
+      {% if end_page == total_pages|add:'-1' %}
+        {# if the last shown page is the penultimate, show it explicitly (already handled by page_range_display) #}
+      {% elif end_page < total_pages|add:'-1' %}
+        <li class="page-item disabled"><span class="page-link">...</span></li>
+      {% endif %}
+      
+      <li class="page-item {% if not page_obj.has_next %}disabled{% endif %}">
+        {% if page_obj.has_next %}
+          <a class="page-link" href="?{% if base_query %}{{ base_query }}&{% endif %}page={{ page_obj.next_page_number }}">Siguiente</a>
+        {% else %}
+          <a class="page-link" href="#" onclick="return false;">Siguiente</a>
+        {% endif %}
+      </li>
+      <li class="page-item {% if not page_obj.has_next %}disabled{% endif %}">
+        <a class="page-link" href="?{% if base_query %}{{ base_query }}&{% endif %}page={{ total_pages }}">Última &raquo;</a>
+      </li>
+    </ul>
+  </nav>
+</div>
+{% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+{% endblock %}
+{% block javascript %}
+{% if messages %}
+  {% for message in messages %}
+    {% autoescape off %}{{ message }}{% endautoescape %}
+  {% endfor %}
+{% endif %}
+{% endblock %}

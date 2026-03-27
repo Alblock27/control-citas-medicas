@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card mb-8">
+  <h2>Detalle de Cita</h2>
+  <ul style="list-style:none; padding:0;">
+    <li><strong>ID:</strong> {{ cita.id_cita }}</li>
+    <li><strong>Paciente:</strong> {{ cita.paciente }}</li>
+    <li><strong>Médico:</strong> {{ cita.medico }}</li>
+  <li><strong>Fecha:</strong> {{ cita.f_cita }}</li>
+    <li><strong>Motivo:</strong> {{ cita.motiv_c }}</li>
+  </ul>
+  <a href="{% url 'listar_citas' %}" class="primary-btn" style="background:#e5e7eb; color:#111827;">Volver</a>
+</div>
+{% endblock %}

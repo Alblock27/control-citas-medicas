@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/listar_consultas.css' %}">
+<script src='{% static "inventario2/js/eliminarEntradas.js" %}'></script>
+
+<section class="content">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-12">
+        <div class="callout callout-info">
+          <div class="d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="fa fa-stethoscope"></i> Listado de consultas:</h5>
+            <ol class="breadcrumb mb-0 bg-transparent p-0">
+              <li class="breadcrumb-item"><a href="{% url 'panel' %}">Inicio</a></li>
+              <li class="breadcrumb-item active">Consultas</li>
+            </ol>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header d-flex gap-2 align-items-center" style="background: none; border: none;">
+            <form method="get" class="d-flex w-100 mb-0">
+              <div class="input-group" style="max-width:640px;">
+                <input type="text" name="q" class="form-control form-control-sm" placeholder="Cédula, nombre o patología" value="{{ request.GET.q|default:'' }}">
+                <button class="btn btn-primary btn-sm" type="submit">Buscar</button>
+              </div>
+              <div class="ml-auto d-flex align-items-center gap-2">
+                <a href="{% url 'agregar_consulta' %}" class="btn btn-primary btn-sm">
+                  <i class="far fa-calendar-plus"></i>
+                  <span class="d-none d-sm-inline"> Registrar</span>
+                </a>
+                <a href="{% url 'reporte_consultas' %}" target="_blank" class="btn btn-outline-danger btn-sm">
+                  <i class="fa fa-file-pdf"></i>
+                  <span class="d-none d-sm-inline"> Imprimir PDF</span>
+                </a>
+              </div>
+            </form>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table id="example1" class="table table-bordered table-striped w-100">
+                <thead>
+                  <tr>
+                    <th>Nº</th>
+                    <th>Cita</th>
+                    <th>Diagnóstico</th>
+                    <th>Conducta Seguida</th>
+                    <th>Fecha</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for consulta in tabla %}
+                  <tr>
+                    <td>{{ page_obj.start_index | add:forloop.counter0 }}</td>
+                    <td>{{ consulta.cita }}</td>
+                    <td>
+                      {% with patologias=consulta.patologias_list.all %}
+                        {% if patologias %}
+                          {% for cp in patologias %}
+                            {# Cambio: Se eliminó 'badge' y se agregó 'font-weight-bold' #}
+                            <span class="font-weight-bold text-dark">{{ cp.patologia_codigo }}</span>{% if not forloop.last %}, {% endif %}
+                          {% endfor %}
+                        {% elif consulta.patologia_codigo %}
+                          {# Cambio: Negrita sin fondo de color #}
+                          <span class="font-weight-bold">{{ consulta.patologia_codigo }}</span>
+                        {% elif consulta.diagnostico %}
+                          <span class="text-muted">{{ consulta.diagnostico|truncatewords:5 }}</span>
+                        {% else %}
+                          <span class="text-muted">Sin diagnóstico</span>
+                        {% endif %}
+                      {% endwith %}
+                    </td>
+                    <td>{{ consulta.conducta_seguida|default:"Sin conducta registrada" }}</td>
+                    <td>{{ consulta.f_consul|date:"d/m/Y" }}</td>
+                    <td class="text-center">
+                      <div class="d-flex justify-content-center gap-1">
+                        {% if puede_editar %}
+                          <a href="{% url 'editar_consulta' p=consulta.id_consulta %}" 
+                             class="btn btn-warning btn-sm btn-fixed" title="Editar">
+                             <i class="fas fa-edit"></i>
+                          </a>
+                        {% else %}
+                          <span class="btn btn-warning btn-sm btn-fixed disabled" style="opacity:0.5;">
+                             <i class="fas fa-edit"></i>
+                          </span>
+                        {% endif %}
+
+                        {% if puede_eliminar %}
+                          <a href="{% url 'eliminar_consulta' p=consulta.id_consulta %}" 
+                             class="btn btn-danger btn-sm btn-fixed eliminar-btn" title="Eliminar">
+                             <i class="fas fa-trash-alt"></i>
+                          </a>
+                        {% else %}
+                          <span class="btn btn-danger btn-sm btn-fixed disabled" style="opacity:0.5;">
+                             <i class="fas fa-trash-alt"></i>
+                          </span>
+                        {% endif %}
+                      </div>
+                    </td>
+                  </tr>
+                  {% empty %}
+                  <tr><td colspan="6">No hay consultas registradas.</td></tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block javascript %}
+{% if messages %}
+  {% for message in messages %}
+    {% autoescape off %}{{ message }}{% endautoescape %}
+  {% endfor %}
+{% endif %}
+{% endblock %}

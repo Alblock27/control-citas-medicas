@@ -1,0 +1,229 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/listar_pacientes.css' %}">
+<link rel="stylesheet" href="{% static 'css/perfil.css' %}">
+
+<section class="content">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-12"> 
+        <div class="callout callout-info">
+          <div class="d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="fa fa-user"></i> Mi Perfil:</h5>
+            <ol class="breadcrumb mb-0 bg-transparent p-0">
+              <li class="breadcrumb-item"><a href="{% url 'panel' %}">Inicio</a></li> 
+              <li class="breadcrumb-item active">Perfil</li> 
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="content">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-md-3">
+        <div class="card card-primary card-outline">
+          <div class="card-body box-profile">
+            <div class="text-center">
+              <i class="fas fa-user-circle fa-5x text-primary"></i>
+            </div>
+            <h3 class="profile-username text-center">{{ usuario.nombre_usuario }}</h3>
+            <p class="text-muted text-center">{{ usuario.get_rol_display }}</p>
+            
+            <ul class="list-group list-group-unbordered mb-3">
+              <li class="list-group-item">
+                <b>Fecha de registro</b> <a class="float-right">{{ usuario.f_sistema|date:"d/m/Y" }}</a>
+              </li>
+              <li class="list-group-item">
+                <b>Hora de registro</b> <a class="float-right">{{ usuario.h_sistema|time:"H:i" }}</a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-9">
+        <div class="card">
+          <div class="card-header p-2 bg-primary">
+            <ul class="nav nav-pills">
+              <li class="nav-item"><a class="nav-link active" href="#datos" data-toggle="tab">Datos Personales</a></li>
+              <li class="nav-item"><a class="nav-link" href="#seguridad" data-toggle="tab">Seguridad</a></li>
+            </ul>
+          </div>
+          <div class="card-body">
+            <div class="tab-content">
+              
+              <div class="active tab-pane" id="datos">
+                <form method="post" class="form-horizontal">
+                  {% csrf_token %}
+
+                  <div class="row">
+                    <div class="form-group col-md-6">
+                      <label class="font-weight-bold">Nombre de Usuario</label>
+                      <div>{{ form.nombre_usuario }}</div>
+                    </div>
+                    <div class="form-group col-md-6">
+                      <label class="font-weight-bold">Rol</label>
+                      <div>{{ form.rol }}</div>
+                    </div>
+                  </div>
+
+                  <div class="row">
+                    <div class="form-group col-md-6">
+                      <label for="id_name" class="font-weight-bold">Nombre</label>
+                      <div>{{ form.name }}</div>
+                    </div>
+                    <div class="form-group col-md-6">
+                      <label for="id_last_name" class="font-weight-bold">Apellido</label>
+                      <div>{{ form.last_name }}</div>
+                    </div>
+                  </div>
+
+                  <div class="row">
+                    <div class="form-group col-md-6">
+                      <label for="id_email" class="font-weight-bold">Email</label>
+                      <div>{{ form.email }}</div>
+                    </div>
+                    <div class="form-group col-md-6">
+                      <label class="font-weight-bold">Tipo de teléfono</label>
+                      <div class="pt-2">
+                        <div class="form-check form-check-inline">
+                          <input class="form-check-input" type="checkbox" id="tieneTelMovil" name="tiene_tel_movil" value="1">
+                          <label class="form-check-label" for="tieneTelMovil">Móvil</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                          <input class="form-check-input" type="checkbox" id="tieneTelCasa" name="tiene_tel_casa" value="1">
+                          <label class="form-check-label" for="tieneTelCasa">Casa</label>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <hr>
+
+                  <div class="row d-none mb-3" id="telefonoMovilGroup">
+                    <div class="form-group col-md-6">
+                      <label for="cod_telef_movil_p">Código de Móvil</label>
+                      <select name="cod_telef_p" id="cod_telef_movil_p" class="form-control">
+                        <option value="">Seleccione código</option>
+                        <option value="0412">0412</option>
+                        <option value="0422">0422</option>
+                        <option value="0414">0414</option>
+                        <option value="0424">0424</option>
+                        <option value="0416">0416</option>
+                        <option value="0426">0426</option>
+                      </select>
+                    </div>
+                    <div class="form-group col-md-6">
+                      <label for="id_telefono_movil_p">Número de Móvil</label>
+                      {{ form.telefono_movil_p }}
+                    </div>
+                  </div>
+
+                  <div class="row d-none mb-3" id="telefonoCasaGroup">
+                    <div class="form-group col-md-6">
+                      <label for="cod_telef_casa_p">Código Telefónico (Casa)</label>
+                      <select name="cod_telef_casa_p" id="cod_telef_casa_p" class="form-control">
+                        <option value="">Seleccione código</option>
+                        <option value="0212">0212</option>
+                        <option value="0243">0243</option>
+                        <option value="0241">0241</option>
+                        <option value="0251">0251</option>
+                        <option value="0255">0255</option>
+                        <option value="0276">0276</option>
+                      </select>
+                    </div>
+                    <div class="form-group col-md-6">
+                      <label for="id_telefono_casa_p">Número de Casa</label>
+                      <input type="text" name="telefono_casa_p" id="id_telefono_casa_p" class="form-control" maxlength="7">
+                    </div>
+                  </div>
+
+                  <div class="row mt-4">
+                    <div class="col-7 d-flex justify-content-end">
+                      <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save mr-2"></i>Guardar Cambios
+                      </button>
+                      <a href="{% url 'cambia_password' %}" class="btn btn-warning">
+                        <i class="fas fa-key mr-2"></i>Cambiar Contraseña
+                      </a>
+                    </div>
+                  </div>
+                </form>
+              </div>
+
+              <div class="tab-pane" id="seguridad">
+                <form method="post" class="form-horizontal">
+                  {% csrf_token %}
+                  
+                  <div class="alert alert-info">
+                    <i class="fas fa-info-circle mr-2"></i>
+                    <strong>Preguntas de Seguridad</strong><br>
+                    Úsalas para recuperar tu cuenta. Deja el campo vacío si no deseas cambiar la respuesta.
+                  </div>
+
+                  <div class="form-group row">
+                    <label class="col-sm-4 col-form-label">¿Cuál es tu postre favorito?</label>
+                    <div class="col-sm-8">
+                      <input type="text" name="pregunta1" class="form-control" placeholder="Nueva respuesta...">
+                      <small class="text-muted">Actual: {{ usuario.pregunta1|default:"No configurada" }}</small>
+                    </div>
+                  </div>
+
+                  <div class="form-group row">
+                    <label class="col-sm-4 col-form-label">¿Cuál es tu pasatiempo favorito?</label>
+                    <div class="col-sm-8">
+                      <input type="text" name="pregunta2" class="form-control" placeholder="Nueva respuesta...">
+                      <small class="text-muted">Actual: {{ usuario.pregunta2|default:"No configurada" }}</small>
+                    </div>
+                  </div>
+
+                  <div class="form-group row">
+                    <label class="col-sm-4 col-form-label">¿Cuál es tu color favorito?</label>
+                    <div class="col-sm-8">
+                      <input type="text" name="pregunta3" class="form-control" placeholder="Nueva respuesta...">
+                      <small class="text-muted">Actual: {{ usuario.pregunta3|default:"No configurada" }}</small>
+                    </div>
+                  </div>
+
+                  <div class="form-group row mt-4">
+                    <div class="col-sm-8 offset-sm-4">
+                      <button type="submit" class="btn btn-success">
+                        <i class="fas fa-shield-alt mr-2"></i>Actualizar Seguridad
+                      </button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<style>
+  .nav-pills .nav-link { color: #fff; }
+  .nav-pills .nav-link.active { background-color: rgba(255,255,255,0.2); }
+  .form-group label { margin-bottom: 0.3rem; }
+</style>
+
+<script>
+  window.USUARIO_DATA = {
+      cod_telef_p: '{{ usuario.cod_telef_p|default:"" }}',
+      telefono_movil_p: '{{ usuario.telefono_movil_p|default:"" }}',
+      cod_telef_casa_p: '{{ usuario.cod_telef_casa_p|default:"" }}',
+      telefono_casa_p: '{{ usuario.telefono_casa_p|default:"" }}'
+  };
+</script>
+<script src="{% static 'js/perfil.js' %}"></script>
+{% endblock %}

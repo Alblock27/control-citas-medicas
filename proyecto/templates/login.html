@@ -1,0 +1,726 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<link rel="shortcut icon" href="{% static 'icons/favicon.ico' %}" />
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>Iniciar Sesión</title>
+ <link rel="stylesheet" href="{% static 'AdminLTE-3.2.0/plugins/fontawesome-free/css/all.min.css' %}">
+ <link rel="stylesheet" href="{% static 'AdminLTE-3.2.0/plugins/icheck-bootstrap/icheck-bootstrap.min.css' %}">
+ <link rel="stylesheet" href="{% static 'AdminLTE-3.2.0/dist/css/adminlte.min.css' %}">
+ <link rel="stylesheet" href="{% static 'AdminLTE-3.2.0/plugins/sweetalert2/sweetalert2.min.css' %}">
+ <style>
+/* 1. CONFIGURACIÓN DEL FONDO (BODY) */
+  body.login-page {
+    background: linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.3)), 
+                url("{% static 'fondo.jpg' %}") no-repeat center center fixed !important;
+    background-size: cover !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    margin: 0;
+  }
+
+  /* 2. CONTENEDOR LOGIN (ELIMINAR DOBLE CARD) */
+  .login-box {
+    width: 400px;
+    max-width: 90%;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  /* 3. TARJETA PROFESIONAL */
+  .card.card-outline.card-primary {
+    border-radius: 20px;
+    border: none;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(5px);
+    overflow: hidden;
+  }
+
+  .card-header.text-center {
+    background: linear-gradient(90deg, #2563eb 0%, #60a5fa 100%);
+    color: #fff;
+    padding: 1.5rem 1rem;
+    border: none;
+  }
+
+  .h1 {
+    font-weight: bold;
+    letter-spacing: 2px;
+    font-size: 2.2rem;
+    margin-bottom: 0;
+  }
+
+  /* 4. INPUTS Y BOTONES */
+  .form-control {
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    height: calc(2.8rem + 2px);
+  }
+
+  .input-group-text {
+    border-radius: 0 10px 10px 0 !important;
+    background-color: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+    border-left: none !important;
+  }
+
+  .btn-primary {
+    border-radius: 10px;
+    font-weight: 600;
+    height: 45px;
+    background: #2563eb;
+    border: none;
+    transition: all 0.3s ease;
+  }
+
+  .btn-primary:hover {
+    background: #1d4ed8;
+    transform: translateY(-1px);
+  }
+
+  /* 5. PRELOADER PROFESIONAL (Fuera de media queries para que funcione siempre) */
+  #preloader {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    z-index: 10000;
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .logo-wrapper {
+    margin-bottom: 30px;
+    animation: pulse-logo 2s infinite ease-in-out;
+    text-align: center;
+  }
+
+  .preloader-logo {
+    width: 130px;
+    filter: drop-shadow(0 10px 15px rgba(0,0,0,0.1));
+  }
+
+  .progress-bar-container {
+    width: 250px;
+    height: 5px;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 0 auto;
+  }
+
+  .progress-bar-fill {
+    width: 40%;
+    height: 100%;
+    background: linear-gradient(90deg, #2563eb, #60a5fa);
+    animation: progress-move 1.5s infinite ease-in-out;
+    position: relative;
+  }
+
+  @keyframes progress-move {
+    0% { left: -40%; }
+    100% { left: 110%; }
+  }
+
+  @keyframes pulse-logo {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+
+  /* Ajuste para que el cuerpo permita el footer al final */
+  body.login-page {
+    background: linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.3)), 
+                url("{% static 'fondo.jpg' %}") no-repeat center center fixed !important;
+    background-size: cover !important;
+    display: flex;
+    flex-direction: column; /* Cambiado de flex a column para dar espacio al footer */
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    margin: 0;
+  }
+
+  /* Contenedor principal para empujar el footer hacia abajo */
+  .login-content-wrapper {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+  }
+
+  /* Estilo del Footer para el Login */
+  .main-footer-login {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.8); /* Fondo semi-transparente para que combine */
+    backdrop-filter: blur(5px);
+    padding: 15px 0;
+    color: #333;
+    border-top: 1px solid rgba(0,0,0,0.1);
+    font-size: 0.9rem;
+  }
+
+  /* Estilos de Modales y Pasos */
+  .modal-content { border-radius: 20px; border: none; }
+  .modal-header { background: #2563eb; color: white; border-radius: 20px 20px 0 0; }
+  .step-indicator { display: flex; justify-content: space-between; margin-bottom: 20px; }
+  .step { flex: 1; text-align: center; padding: 10px; border-bottom: 3px solid #e0e0e0; }
+  .step.active { border-bottom-color: #2563eb; color: #2563eb; font-weight: bold; }
+  .step.completed { border-bottom-color: #10b981; color: #10b981;
+ }
+ </style>
+</head>
+<body class="hold-transition login-page">
+
+<div class="login-box">
+ <div class="card card-outline card-primary">
+  <div class="card-header text-center p-0" style="background: #2563eb; border-top-left-radius: 18px; border-top-right-radius: 18px;">
+   <img src="{% static 'BarrioAdentro.jpg' %}" alt="Misión Barrio Adentro"
+    style="width: 100%; object-fit: contain; padding: 10px;">
+   <div class="h1"><i class="fas fa-user-md"></i> <b>CTP</b></div>
+  </div>
+  <div class="card-body">
+   
+      <p class="login-box-msg">Inicia sesión para continuar</p>
+   <form id="login-form" method="POST" autocomplete="off" novalidate>
+    {% csrf_token %}
+    <div class="input-group mb-3">
+     <input type="text" class="form-control" placeholder="Usuario" id="username" name="username" required>
+     <div class="input-group-append">
+      <div class="input-group-text">
+       <span class="fas fa-user"></span>
+      </div>
+     </div>
+    </div>
+    <div class="input-group mb-3">
+     <input type="password" class="form-control" placeholder="Contraseña" id="password" name="password" required>
+     <div class="input-group-append">
+      <div class="input-group-text">
+       <span class="fas fa-lock"></span>
+      </div>
+     </div>
+    </div>
+    <div class="row">
+     <div class="col-8">
+      <div class="icheck-primary">
+       <input type="checkbox" id="remember">
+       <label for="remember">Recordarme</label>
+      </div>
+     </div>
+     <div class="col-4">
+      <button type="submit" class="btn btn-primary btn-block">Ingresar</button>
+     </div>
+    </div>
+    <div class="text-center mt-3">
+     <a href="#" class="text-primary" data-toggle="modal" data-target="#modalRecuperar">
+      <i class="fas fa-key"></i> ¿Olvidaste tu contraseña?
+     </a>
+    </div>
+    <div class="text-center mt-2">
+     ¿No tienes cuenta? <a href="#" class="text-primary" data-toggle="modal" data-target="#modalRegistro">Regístrate aquí</a>
+    </div>
+   </form>
+   <div class="error-container mt-3"></div>
+  </div>
+ </div>
+</div>
+
+<div class="modal fade" id="modalRegistro" tabindex="-1" role="dialog" aria-labelledby="modalRegistroLabel" aria-hidden="true">
+ <div class="modal-dialog modal-lg" role="document">
+  <div class="modal-content">
+   <div class="modal-header">
+    <h5 class="modal-title" id="modalRegistroLabel"><i class="fas fa-user-plus"></i> Registrar nuevo usuario</h5>
+    <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar">
+     <span aria-hidden="true">&times;</span>
+    </button>
+    </div>
+   <div class="modal-body">
+    <form id="register-form" method="POST" action="{% url 'registrar_usuario' %}">
+     {% csrf_token %}
+     <div class="row">
+      <div class="col-md-6">
+      <div class="form-group mb-3">
+       <label for="id_nombre_usuario">Nombre de Usuario <span class="text-danger">*</span></label>
+       <input type="text" name="nombre_usuario" maxlength="255" class="form-control" id="id_nombre_usuario" required>
+      </div>
+      </div>
+      <div class="col-md-6">
+      <div class="form-group mb-3">
+      <label for="id_contraseña">Contraseña <span class="text-danger">*</span></label>
+      <input type="password" name="contraseña" class="form-control" id="id_contraseña" required maxlength="8">
+      <small class="text-muted">Debe tener exactamente 8 caracteres</small>
+           </div>
+      </div>
+     </div>
+    <div class="form-group mb-3">
+    <label for="id_rol">Rol <span class="text-danger">*</span></label>
+    <select name="rol" id="id_rol" class="form-control" required>
+       <option value="">Seleccione un rol...</option>
+       <option value="enfermera">Enfermera</option>
+       <option value="medico">Médico Coordinador</option>
+      </select>
+     </div>
+     
+     <hr class="my-4">
+     <h6 class="text-primary mb-3"><i class="fas fa-shield-alt"></i> Preguntas de Seguridad</h6>
+     <p class="text-muted small">Estas preguntas te ayudarán a recuperar tu cuenta si olvidas la contraseña</p>
+     
+    <div class="form-group mb-3">
+    <label for="id_pregunta1">1. ¿Cuál es tu postre favorito? <span class="text-danger">*</span></label>
+    <input type="text" name="pregunta1" class="form-control" id="id_pregunta1" required placeholder="Ej: Flan">
+       </div>
+     
+    <div class="form-group mb-3">
+     <label for="id_pregunta2">2. ¿Cuál es tu pasatiempo favorito? <span class="text-danger">*</span></label>
+     <input type="text" name="pregunta2" class="form-control" id="id_pregunta2" required placeholder="Ej: Leer">
+    </div>
+     
+    <div class="form-group mb-3">
+     <label for="id_pregunta3">3. ¿Cuál es tu color favorito? <span class="text-danger">*</span></label>
+     <input type="text" name="pregunta3" class="form-control" id="id_pregunta3" required placeholder="Ej: Azul">
+    </div>
+     
+     <button type="submit" class="btn btn-success btn-block mt-3">Registrar</button>
+    </form>
+   </div>
+  </div>
+ </div>
+</div>
+
+<div class="modal fade" id="modalRecuperar" tabindex="-1" role="dialog" aria-labelledby="modalRecuperarLabel" aria-hidden="true">
+ <div class="modal-dialog modal-lg" role="document">
+  <div class="modal-content">
+   <div class="modal-header">
+    <h5 class="modal-title" id="modalRecuperarLabel"><i class="fas fa-key"></i> Recuperar Contraseña</h5>
+    <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar">
+     <span aria-hidden="true">&times;</span>
+    </button>
+   </div>
+   <div class="modal-body">
+        <div class="step-indicator">
+     <div class="step active" id="step1-indicator">
+      <i class="fas fa-user"></i><br>Usuario
+     </div>
+     <div class="step" id="step2-indicator">
+      <i class="fas fa-question"></i><br>Preguntas
+     </div>
+     <div class="step" id="step3-indicator">
+      <i class="fas fa-lock"></i><br>Nueva Contraseña
+     </div>
+    </div>
+
+        <div id="recuperarError" class="alert alert-danger" style="display: none;">
+     <ul id="recuperarErrorList" class="mb-0"></ul>
+    </div>
+
+        <div id="step1" class="recovery-step">
+     <h6 class="mb-3">Paso 1: Ingresa tu nombre de usuario</h6>
+     <form id="form-step1">
+      <div class="form-group">
+      <label for="recuperar_usuario">Nombre de Usuario <span class="text-danger">*</span></label>
+      <input type="text" class="form-control" id="recuperar_usuario" required>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Siguiente</button>
+     </form>
+    </div>
+
+        <div id="step2" class="recovery-step" style="display: none;">
+     <h6 class="mb-3">Paso 2: Responde las preguntas de seguridad</h6>
+     <form id="form-step2">
+      <input type="hidden" id="usuario_recuperar" name="usuario">
+      
+      <div class="form-group">
+      <label for="respuesta1">1. ¿Cuál es tu postre favorito? <span class="text-danger">*</span></label>
+      <input type="text" class="form-control" id="respuesta1" name="respuesta1" required>
+      </div>
+      
+      <div class="form-group">
+      <label for="respuesta2">2. ¿Cuál es tu pasatiempo favorito? <span class="text-danger">*</span></label>
+      <input type="text" class="form-control" id="respuesta2" name="respuesta2" required>
+      </div>
+      
+      <div class="form-group">
+      <label for="respuesta3">3. ¿Cuál es tu color favorito? <span class="text-danger">*</span></label>
+      <input type="text" class="form-control" id="respuesta3" name="respuesta3" required>
+      </div>
+      
+      <button type="button" class="btn btn-secondary" onclick="volverPaso(1)">Atrás</button>
+      <button type="submit" class="btn btn-primary">Siguiente</button>
+     </form>
+    </div>
+
+        <div id="step3" class="recovery-step" style="display: none;">
+     <h6 class="mb-3">Paso 3: Ingresa tu nueva contraseña</h6>
+     <form id="form-step3">
+      <input type="hidden" id="usuario_final" name="usuario">
+      
+      <div class="form-group">
+      <label for="nueva_contraseña">Nueva Contraseña <span class="text-danger">*</span></label>
+      <input type="password" class="form-control" id="nueva_contraseña" name="nueva_contraseña" required maxlength="8">
+       <small class="text-muted">Debe tener exactamente 8 caracteres</small>
+      </div>
+      
+      <div class="form-group">
+      <label for="confirmar_contraseña">Confirmar Contraseña <span class="text-danger">*</span></label>
+      <input type="password" class="form-control" id="confirmar_contraseña" required maxlength="8">
+      </div>
+      
+      <button type="button" class="btn btn-secondary" onclick="volverPaso(2)">Atrás</button>
+      <button type="submit" class="btn btn-success">Cambiar Contraseña</button>
+     </form>
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+
+<script src="{% static 'AdminLTE-3.2.0/plugins/jquery/jquery.min.js' %}"></script>
+<script src="{% static 'AdminLTE-3.2.0/plugins/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'AdminLTE-3.2.0/dist/js/adminlte.min.js' %}"></script>
+<script src="{% static 'AdminLTE-3.2.0/plugins/sweetalert2/sweetalert2.min.js' %}"></script>
+
+<script>
+// Variables globales para recuperación
+let usuarioRecuperar = '';
+
+// FUNCION NUEVA: Muestra mensajes de Django como SweetAlerts
+document.addEventListener('DOMContentLoaded', function() {
+    {% if messages %}
+        {% for message in messages %}
+            let iconType = '';
+            let titleText = '';
+
+            // Mapear tags de Django a iconos de SweetAlert2
+            if ('{{ message.tags }}' === 'success') {
+                iconType = 'success';
+                titleText = '¡Éxito!';
+            } else if ('{{ message.tags }}' === 'error') {
+                iconType = 'error';
+                titleText = '¡Error!';
+            } else if ('{{ message.tags }}' === 'warning') {
+                iconType = 'warning';
+                titleText = '¡Advertencia!';
+            } else {
+                iconType = 'info';
+                titleText = 'Información';
+            }
+
+            Swal.fire({
+                icon: iconType,
+                title: titleText,
+                text: '{{ message }}',
+                confirmButtonColor: '#2563eb'
+            });
+        {% endfor %}
+    {% endif %}
+});
+
+// Validación formulario de registro
+$(document).ready(function() {
+ $('#id_contraseña').on('input', function() {
+  if (this.value.length > 8) {
+   this.value = this.value.slice(0, 8);
+  }
+ });
+ 
+ $('#id_nombre_usuario, #id_contraseña, #id_rol, #id_pregunta1, #id_pregunta2, #id_pregunta3').on('input change', function() {
+  let usuario = $('#id_nombre_usuario').val().trim();
+  let pass = $('#id_contraseña').val().trim();
+  let rol = $('#id_rol').val();
+  let p1 = $('#id_pregunta1').val().trim();
+  let p2 = $('#id_pregunta2').val().trim();
+  let p3 = $('#id_pregunta3').val().trim();
+  let valid = true;
+  let msg = '';
+  $('#register-form .form-error').remove();
+  
+  if (!usuario) {
+   msg = 'El usuario es obligatorio.';
+   valid = false;
+  } else if (usuario.length < 4) {
+   msg = 'El usuario debe tener al menos 4 caracteres.';
+   valid = false;
+  } else if (!/^[a-zA-Z0-9_]+$/.test(usuario)) {
+   msg = 'El usuario solo puede contener letras, números y guiones bajos.';
+   valid = false;
+  }
+  
+  if (!pass) {
+   msg = 'La contraseña es obligatoria.';
+   valid = false;
+  } else if (pass.length !== 8) {
+   msg = 'La contraseña debe tener exactamente 8 caracteres.';
+   valid = false;
+  }
+  
+  if (!rol) {
+   msg = 'Debe seleccionar un rol.';
+   valid = false;
+  }
+  
+  if (!p1 || !p2 || !p3) {
+   msg = 'Todas las preguntas de seguridad son obligatorias.';
+   valid = false;
+  }
+  
+  if (!valid) {
+   $('#register-form button[type=submit]').prop('disabled', true);
+   if(!$('#register-form .form-error').length) {
+    $('#register-form').append('<div class="form-error text-danger mt-2">'+msg+'</div>');
+   }
+  } else {
+   $('#register-form button[type=submit]').prop('disabled', false);
+   $('#register-form .form-error').remove();
+  }
+ });
+ 
+ $('#modalRegistro').on('show.bs.modal', function () {
+  $('#register-form .form-error').remove();
+  $('#register-form button[type=submit]').prop('disabled', false);
+  $('#register-form')[0].reset();
+ });
+
+ // Validación login
+ $('#login-form input').on('input', function() {
+  let usuario = $('#username').val().trim();
+  let pass = $('#password').val().trim();
+  let valid = true;
+  let msg = '';
+  
+  if (!usuario) {
+   msg = 'El usuario es obligatorio.';
+   valid = false;
+  }
+  if (!pass) {
+   msg = 'La contraseña es obligatoria.';
+   valid = false;
+  }
+  
+  $('#login-form .form-error').remove();
+  if (!valid) {
+   $('#login-form button[type=submit]').prop('disabled', true);
+   $('#login-form').append('<div class="form-error text-danger mt-2">'+msg+'</div>');
+  } else {
+   $('#login-form button[type=submit]').prop('disabled', false);
+  }
+ });
+});
+
+// Recuperación de contraseña - Paso 1
+$('#form-step1').on('submit', function(e) {
+ e.preventDefault();
+ const usuario = $('#recuperar_usuario').val().trim();
+ 
+ if (!usuario) {
+  mostrarErrorRecuperar(['Ingrese un nombre de usuario']);
+  return;
+ }
+ 
+ $.ajax({
+  url: '/verificar_usuario/',
+  method: 'POST',
+  data: {
+   usuario: usuario,
+   csrfmiddlewaretoken: '{{ csrf_token }}'
+  },
+  success: function(response) {
+   if (response.existe) {
+    usuarioRecuperar = usuario;
+    $('#usuario_recuperar').val(usuario);
+    cambiarPaso(2);
+   } else {
+    mostrarErrorRecuperar(['El usuario no existe']);
+   }
+  },
+  error: function() {
+   mostrarErrorRecuperar(['Error al verificar el usuario']);
+  }
+ });
+});
+
+// Recuperación de contraseña - Paso 2
+$('#form-step2').on('submit', function(e) {
+ e.preventDefault();
+ 
+ const formData = {
+  usuario: usuarioRecuperar,
+  respuesta1: $('#respuesta1').val().trim(),
+  respuesta2: $('#respuesta2').val().trim(),
+  respuesta3: $('#respuesta3').val().trim(),
+  csrfmiddlewaretoken: '{{ csrf_token }}'
+ };
+ 
+ if (!formData.respuesta1 || !formData.respuesta2 || !formData.respuesta3) {
+  mostrarErrorRecuperar(['Responde todas las preguntas']);
+  return;
+ }
+ 
+ $.ajax({
+  url: '/verificar_preguntas/',
+  method: 'POST',
+  data: formData,
+  success: function(response) {
+   if (response.correcto) {
+    $('#usuario_final').val(usuarioRecuperar);
+    cambiarPaso(3);
+   } else {
+    mostrarErrorRecuperar(['Las respuestas no son correctas']);
+   }
+  },
+  error: function() {
+   mostrarErrorRecuperar(['Error al verificar las respuestas']);
+  }
+ });
+});
+
+// Recuperación de contraseña - Paso 3
+$('#form-step3').on('submit', function(e) {
+ e.preventDefault();
+ 
+ const nuevaPass = $('#nueva_contraseña').val();
+ const confirmarPass = $('#confirmar_contraseña').val();
+ 
+ if (nuevaPass.length !== 8) {
+  mostrarErrorRecuperar(['La contraseña debe tener exactamente 8 caracteres']);
+  return;
+ }
+ 
+ if (nuevaPass !== confirmarPass) {
+  mostrarErrorRecuperar(['Las contraseñas no coinciden']);
+  return;
+ }
+ 
+ $.ajax({
+  url: '/cambiar_contraseña_recuperar/',
+  method: 'POST',
+  data: {
+   usuario: usuarioRecuperar,
+   nueva_contraseña: nuevaPass,
+   csrfmiddlewaretoken: '{{ csrf_token }}'
+  },
+  success: function(response) {
+   if (response.success) {
+    $('#modalRecuperar').modal('hide');
+        // MODIFICACION: Usar SweetAlert2 en lugar de alert()
+        Swal.fire({
+            icon: 'success',
+            title: '¡Contraseña Cambiada!',
+            text: 'Tu contraseña ha sido cambiada exitosamente. Ahora puedes iniciar sesión.',
+            confirmButtonColor: '#2563eb'
+        }).then((result) => {
+            location.reload();
+        });
+   } else {
+    mostrarErrorRecuperar([response.error || 'Error al cambiar la contraseña']);
+   }
+  },
+  error: function() {
+   mostrarErrorRecuperar(['Error al cambiar la contraseña']);
+  }
+ });
+});
+
+function cambiarPaso(paso) {
+ ocultarErrorRecuperar();
+ $('.recovery-step').hide();
+ $('.step').removeClass('active completed');
+ 
+ for (let i = 1; i < paso; i++) {
+  $('#step' + i + '-indicator').addClass('completed');
+ }
+ 
+ $('#step' + paso).show();
+ $('#step' + paso + '-indicator').addClass('active');
+}
+
+function volverPaso(paso) {
+ cambiarPaso(paso);
+}
+
+function mostrarErrorRecuperar(errores) {
+ const errorList = $('#recuperarErrorList');
+ errorList.empty();
+ errores.forEach(function(error) {
+  errorList.append('<li>' + error + '</li>');
+ });
+ $('#recuperarError').show();
+}
+
+function ocultarErrorRecuperar() {
+ $('#recuperarError').hide();
+ $('#recuperarErrorList').empty();
+}
+
+// Reset modal al cerrar
+$('#modalRecuperar').on('hidden.bs.modal', function () {
+ cambiarPaso(1);
+ $('#form-step1')[0].reset();
+ $('#form-step2')[0].reset();
+ $('#form-step3')[0].reset();
+ usuarioRecuperar = '';
+});
+</script>
+
+<div id="preloader" style="display:none;">
+    <div class="preloader-content">
+        <div class="logo-wrapper">
+            <img src="{% static 'BarrioAdentro.jpg' %}" alt="Misión Barrio Adentro" class="preloader-logo" />
+        </div>
+        <div class="loading-container">
+            <div class="loading-text">Cargando sistema</div>
+            <div class="progress-bar-container">
+                <div class="progress-bar-fill"></div>
+            </div>
+        </div>
+        <p class="text-subtitle">Misión Barrio Adentro - CTP</p>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const form = document.getElementById('login-form');
+  const preloader = document.getElementById('preloader');
+
+  if (form && preloader) {
+    form.addEventListener('submit', function(e) {
+      // Solo mostramos el preloader si el formulario es válido
+      if (form.checkValidity()) {
+        e.preventDefault();
+        localStorage.setItem('mostrarBienvenida', 'true');
+        // Mostrar con efecto de fundido
+        preloader.style.display = 'flex';
+        preloader.style.opacity = '0';
+        setTimeout(() => { preloader.style.opacity = '1'; }, 10);
+
+        // Retardo para que la animación se aprecie antes de enviar
+        setTimeout(function() {
+          form.submit();
+        }, 1200);
+      }
+    });
+  }
+});
+</script>
+<body class="hold-transition login-page">
+
+<div class="login-content-wrapper">
+    <div class="login-box">
+        <div class="card card-outline card-primary">
+            </div>
+    </div>
+</div>
+
+<footer class="main-footer-login text-center">
+    <strong>CTP &copy; 2025</strong> - Sistema de Gestión de Citas Médicas. 
+    <br class="d-md-none"> Todos los derechos reservados.
+</footer>
+</body>
+</html>

@@ -1,0 +1,73 @@
+    .banner-cintillo {
+        /* Se usa una altura basada en porcentaje del viewport o una fija */
+        height: 10vw;       /* <--- Altura se adapta al 10% del ancho de la ventana */
+        min-height: 80px;   /* <--- Asegura una altura mínima legible en escritorio */
+        max-height: 120px;  /* <--- Limita la altura máxima en pantallas muy grandes */
+        width: 100%;
+        
+        background-image: url('{% static 'gob2.jpg' %}'); 
+        
+        /* La propiedad clave para que no se estire y se ajuste: */
+        background-size: contain; 
+        
+        background-position: center; 
+        background-repeat: no-repeat;
+        
+        border-radius: 8px; 
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        overflow: hidden; 
+    }
+    
+    /* 2. Estilo para la Tarjeta de Bienvenida */
+    .welcome-card {
+        border-radius: 8px;
+        border-left-width: 4px !important; 
+    }
+
+    /* 3. Estilo para las Acciones Rápidas */
+    .quick-action-btn {
+        border-width: 2px !important;
+        font-weight: 600;
+        text-align: center;
+        transition: all 0.2s ease-in-out;
+        border-radius: 8px; 
+        padding: 1.5rem !important;
+    }
+    .quick-action-btn:hover {
+        background-color: #17a2b8;
+        color: white !important;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 15px rgba(23, 162, 184, 0.4);
+    }
+    
+    /* --- MEDIA QUERIES (Ajustes para dispositivos pequeños) --- */
+    
+    @media (max-width: 767.98px) {
+        /* 1. Reducir la altura en móviles si 10vw es aún muy grande */
+        .banner-cintillo {
+            height: 12vw;      /* <--- Aumentar el porcentaje de altura en móvil si es necesario */
+            min-height: 60px;  /* <--- Altura mínima más pequeña */
+            max-height: 90px;
+            border-radius: 0; 
+        }
+        
+        /* 2. Ajustar el tamaño del texto del saludo */
+        .welcome-card .card-body h3 {
+            font-size: 1.25rem;
+        }
+        .welcome-card .card-body p {
+            font-size: 0.85rem;
+            margin-top: 0.25rem !important;
+        }
+
+        /* 3. Ajustar el padding de los botones de acción */
+        .quick-action-btn {
+            padding: 1rem !important;
+        }
+        
+        /* 4. Asegurar que las secciones de contenido no tengan margen excesivo */
+        .content-header, .content {
+            padding-left: 5px !important;
+            padding-right: 5px !important;
+        }
+    }

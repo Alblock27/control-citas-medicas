@@ -1,0 +1,89 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Reporte de Citas</title>
+    <style type="text/css">
+        {{ inline_css|safe }}
+    </style>
+</head>
+
+<body>
+
+    <div id="footer_content">
+        <div style="text-align:right; border-top:1px solid #ccc;">
+            Página <pdf:pagenumber>
+        </div>
+    </div>
+
+    <table class="header-table">
+        <tr>
+            <td rowspan="3" style="text-align:center;">
+                <img src="{{ logo_base64 }}" style="width: 120px; height: auto;" alt="Ministerio del Poder Popular para la Salud">
+            </td>
+            <td colspan="3" class="title-cell">REGISTRO DE CITAS MÉDICAS</td>
+            <td rowspan="3">
+                <table class="date-table">
+                    <tr>
+                        <td colspan="3" style="background:#f0f0f0; font-weight:bold;">FECHA DE EMISIÓN</td>
+                    </tr>
+                    <tr>
+                        <td>Día</td>
+                        <td>Mes</td>
+                        <td>Año</td>
+                    </tr>
+                    <tr>
+                        <td>{% now "d" %}</td>
+                        <td>{% now "m" %}</td>
+                        <td>{% now "Y" %}</td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+
+        <tr>
+            <td class="info-cell"><strong>MUNICIPIO:</strong> Guanare</td>
+            <td class="info-cell"><strong>Estado:</strong> Portuguesa</td>
+            <td class="info-cell"><strong>ASIC:</strong> El Progreso</td>
+        </tr>
+
+        <tr>
+            <td colspan="3" class="info-cell">
+                <strong>Establecimiento:</strong> CONSULTORIO MÉDICO TIPO II
+            </td>
+        </tr>
+    </table>
+
+    <table class="main-table">
+        <thead>
+            <tr>
+                <th>N°</th>
+                <th>PACIENTE</th>
+                <th>CÉDULA</th>
+                <th>MÉDICO</th>
+                <th>FECHA CITA</th>
+                <th>MOTIVO</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for cita in citas %}
+            <tr>
+                <td class="text-center">{{ forloop.counter }}</td>
+                <td>{{ cita.paciente.nombre_p }} {{ cita.paciente.apellido_p }}</td>
+                <td class="text-center">{% with tipo=cita.paciente.get_tip_doc_display|default:cita.paciente.tip_doc|default:"V" %}{{ tipo }}-{{ cita.paciente.cedula }}{% endwith %}</td>
+                <td>{{ cita.medico.nombre_med }} {{ cita.medico.apellido_med }}</td>
+                <td class="text-center">{{ cita.f_cita|date:"d/m/Y" }}</td>
+                <td>{{ cita.motiv_c|truncatechars:50 }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" class="text-center">No hay citas registradas.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+
+</html>

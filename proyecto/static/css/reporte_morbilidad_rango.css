@@ -1,0 +1,114 @@
+@page {
+    size: A4 landscape;
+    margin: 1cm 1cm 2cm 1cm;
+
+    @frame footer_frame {
+        -pdf-frame-content: footer_content;
+        bottom: .5cm;
+        left: 1cm;
+        width: 27.7cm;
+        height: 1cm;
+    }
+}
+
+body {
+    font-family: Helvetica, Arial;
+    font-size: 8pt;
+}
+
+/* Smaller font for large table */
+
+.header-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 10px;
+}
+
+.header-table td {
+    border: 1px solid black;
+    padding: 5px;
+    vertical-align: middle;
+}
+
+.logo-cell {
+    width: 15%;
+    text-align: center;
+    padding: 5px;
+}
+
+.logo-img {
+    width: 100%;
+    max-width: 120px;
+    height: auto;
+}
+
+.title-cell {
+    background: #e0e0e0;
+    font-weight: bold;
+    text-align: center;
+    font-size: 10pt;
+    padding: 8px;
+}
+
+.date-emission-cell {
+    width: 15%;
+    text-align: center;
+    font-size: 9pt;
+    font-weight: bold;
+}
+
+.info-cell {
+    font-size: 8pt;
+    text-align: left;
+    padding: 4px 8px;
+}
+
+.main-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th {
+    border: 1px solid black;
+    padding: 2px;
+    background: #f0f0f0;
+    font-size: 7pt;
+    text-align: center;
+}
+
+td {
+    border: 1px solid black;
+    padding: 2px;
+    font-size: 7.5pt;
+    text-align: center;
+}
+
+.patologia-cell {
+    text-align: left;
+}
+
+thead {
+    display: table-header-group;
+}
+
+tfoot {
+    display: table-footer-group;
+}
+
+.total-general-box {
+    margin-bottom: 10px;
+    font-size: 10pt;
+    font-weight: bold;
+}
+
+.date-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.date-table td {
+    border: 1px solid black;
+    padding: 2px;
+    font-size: 8pt;
+    text-align: center;
+}

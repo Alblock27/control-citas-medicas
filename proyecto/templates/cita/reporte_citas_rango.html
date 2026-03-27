@@ -1,0 +1,94 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Registro de Citas Perdidas - Rango de Fechas</title>
+    <style type="text/css">
+        {{ inline_css|safe }}
+    </style>
+</head>
+
+<body>
+
+    <div id="footer_content">
+        <div style="text-align:right; border-top:1px solid #ccc;">
+            Página <pdf:pagenumber> — Código: {{ codigo }}
+        </div>
+    </div>
+
+    <table class="header-table">
+        <tr>
+            <td rowspan="3" style="text-align:center;">
+                <img src="{{ logo_base64 }}" style="width: 120px; height: auto;" alt="Ministerio del Poder Popular para la Salud">
+            </td>
+            <td colspan="3" class="title-cell">REGISTRO DE PACIENTES CON CITA PENDIENTE</td>
+            <td rowspan="3">
+                <table class="date-table">
+                    <tr>
+                        <td colspan="3" style="background:#f0f0f0; font-weight:bold;">FECHA DE EMISIÓN</td>
+                    </tr>
+                    <tr>
+                        <td>Día</td>
+                        <td>Mes</td>
+                        <td>Año</td>
+                    </tr>
+                    <tr>
+                        <td>{% now "d" %}</td>
+                        <td>{% now "m" %}</td>
+                        <td>{% now "Y" %}</td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+
+        <tr>
+            <td class="info-cell"><strong>MUNICIPIO:</strong> Guanare</td>
+            <td class="info-cell"><strong>Estado:</strong> Portuguesa</td>
+            <td class="info-cell"><strong>ASIC:</strong> El Progreso</td>
+        </tr>
+
+        <tr>
+            <td colspan="3" class="info-cell">
+                <strong>Período:</strong> {{ fecha_inicio|date:"d/m/Y" }} al {{ fecha_fin|date:"d/m/Y" }}
+            </td>
+        </tr>
+    </table>
+
+    <div class="media-box">
+        Total de citas pendientes en el período: {{ total_citas }}
+    </div>
+
+    <table class="main-table">
+        <thead>
+            <tr>
+                <th>N°</th>
+                <th>PACIENTE</th>
+                <th>MÉDICO</th>
+                <th>CÉDULA</th>
+                <th>MOTIVO</th>
+                <th>FECHA CITA</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for paciente in pacientes %}
+            <tr>
+                <td class="text-center">{{ forloop.counter }}</td>
+                <td>{{ paciente.nombre }} {{ paciente.apellido }}</td>
+                <td>{{ paciente.medico }}</td>
+                <td class="text-center">{{ paciente.tip_doc }} - {{ paciente.cedula }}</td>
+                <td>{{ paciente.motivo }}</td>
+                <td class="text-center">{{ paciente.fecha_cita|date:"d/m/Y" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" class="text-center">No hay citas pendientes en este período.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</body>
+
+</html>

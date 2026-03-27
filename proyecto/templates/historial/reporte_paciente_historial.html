@@ -1,0 +1,168 @@
+﻿{% load static %}
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Historial Médico del Paciente</title>
+    <style type="text/css">{{ inline_css|safe }}</style>
+</head>
+
+<body>
+
+    <div id="footer_content">
+        <div style="text-align:right; border-top:1px solid #ccc;">
+            Página <pdf:pagenumber>
+        </div>
+    </div>
+
+    <!-- ENCABEZADO -->
+    <table class="header-table">
+        <tr>
+            <td rowspan="2" class="logo-cell">
+                <img src="{{ logo_base64 }}" style="width: 120px; height: auto;" alt="Ministerio del Poder Popular para la Salud">
+            </td>
+            <td class="title-cell">HISTORIAL MÉDICO DEL PACIENTE</td>
+            <td rowspan="2" class="date-cell">
+                <table class="date-inner-table">
+                    <tr>
+                        <td colspan="3" class="date-header">FECHA DE EMISIÓN</td>
+                    </tr>
+                    <tr>
+                        <td class="date-label">Día</td>
+                        <td class="date-label">Mes</td>
+                        <td class="date-label">Año</td>
+                    </tr>
+                    <tr>
+                        <td>{% now "d" %}</td>
+                        <td>{% now "m" %}</td>
+                        <td>{% now "Y" %}</td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+        <tr>
+            <td class="info-row">
+                <table class="info-inner-table">
+                    <tr>
+                        <td><strong>MUNICIPIO:</strong> Guanare</td>
+                        <td><strong>ASIC:</strong> El Progreso</td>
+                        <td><strong>ESTADO:</strong> Portuguesa</td>
+                    </tr>
+                    <tr>
+                        <td colspan="3"><strong>Establecimiento:</strong> Consultorio Médico Tipo II</td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+
+    <!-- DATOS PERSONALES DEL PACIENTE -->
+    <table class="patient-data-table">
+        <tr>
+            <td colspan="4" class="section-title">DATOS PERSONALES DEL PACIENTE</td>
+        </tr>
+        <tr>
+            <td class="label-cell"><strong>Nombre y Apellido:</strong></td>
+            <td class="value-cell">{{ paciente.nombre_p }} {{ paciente.apellido_p }}</td>
+            <td class="label-cell"><strong>Cédula:</strong></td>
+            <td class="value-cell">{% with tipo=paciente.get_tip_doc_display|default:paciente.tip_doc|default:"V" %}{{ tipo }}-{{ paciente.cedula }}{% endwith %}</td>
+        </tr>
+        <tr>
+            <td class="label-cell"><strong>Fecha de Nacimiento:</strong></td>
+            <td class="value-cell">{{ paciente.f_nac|date:"d/m/Y" }}</td>
+            <td class="label-cell"><strong>Edad:</strong></td>
+            <td class="value-cell">{{ paciente.edad }} años</td>
+        </tr>
+        <tr>
+            <td class="label-cell"><strong>Sexo:</strong></td>
+            <td class="value-cell">{{ paciente.sexo }}</td>
+            <td class="label-cell"><strong>Teléfono:</strong></td>
+            <td class="value-cell">
+                {% if paciente.telefono_movil %}
+                {{ paciente.cod_telef }}-{{ paciente.telefono_movil }}
+                {% else %}
+                -
+                {% endif %}
+            </td>
+        </tr>
+        <tr>
+            <td class="label-cell"><strong>Dirección:</strong></td>
+            <td colspan="3" class="value-cell">{{ paciente.direccion|default:"-" }}</td>
+        </tr>
+        <tr>
+            <td class="label-cell"><strong>Condición:</strong></td>
+            <td colspan="3" class="value-cell">{{ paciente.condicion|default:"Ninguna registrada" }}</td>
+        </tr>
+    </table>
+
+    <!-- TABLA DE CONSULTAS -->
+    <table class="consultation-table">
+        <thead>
+            <tr>
+                <th>N°</th>
+                <th>FECHA CONSULTA</th>
+                <th>MÉDICO TRATANTE</th>
+                <th>MOTIVO DE CONSULTA</th>
+                <th>DIAGNÓSTICO</th>
+                <th>TRATAMIENTO / CONDUCTA</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for h in historiales %}
+            <tr>
+                <td class="text-center">{{ forloop.counter }}</td>
+                <td class="text-center">
+                    {% if h.consulta %}
+                    {{ h.consulta.f_consul|date:"d/m/Y" }}
+                    {% else %}
+                    -
+                    {% endif %}
+                </td>
+                <td>{{ h.medico.nombre_med }} {{ h.medico.apellido_med }}</td>
+                <td>
+                    {% if h.consulta and h.consulta.diagnostico %}
+                    {{ h.consulta.diagnostico|truncatechars:100 }}
+                    {% else %}
+                    -
+                    {% endif %}
+                </td>
+                <td>
+                    {% if h.consulta %}
+                    {% if h.consulta.patologia_codigo %}
+                    {{ h.consulta.patologia_codigo }}
+                    {% else %}
+                    -
+                    {% endif %}
+                    {% else %}
+                    -
+                    {% endif %}
+                </td>
+                <td>
+                    {% if h.consulta %}
+                    {% if h.consulta.tratamiento %}
+                    <strong>Conducta:</strong> {{ h.consulta.tratamiento|truncatechars:80 }}
+                    {% endif %}
+                    {% if h.consulta.conducta_seguida %}
+                    <br><strong>Plan:</strong> {{ h.consulta.conducta_seguida|truncatechars:80 }}
+                    {% endif %}
+                    {% if not h.consulta.tratamiento and not h.consulta.conducta_seguida %}
+                    -
+                    {% endif %}
+                    {% else %}
+                    -
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" class="text-center">Sin consultas registradas.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</body>
+
+</html>
